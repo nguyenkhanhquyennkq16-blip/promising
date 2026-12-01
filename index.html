@@ -12764,6 +12764,280 @@
       border-color: rgba(206, 147, 216, 0.45) !important;
     }
 
+
+    /* ============================================================
+       READING 2-COL PASTE GRID + SHADOWING HORIZONTAL FOCUS LAYOUT
+       ============================================================ */
+    .rd-paste-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .rd-paste-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .rd-paste-col-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--th-heading);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    @media (min-width: 768px) {
+      .rd-paste-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+
+    .sh-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .sh-topbar-card {
+      padding: 9px 12px !important;
+      margin-bottom: 0 !important;
+    }
+    .sh-bar-row1 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sh-lessons-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .sh-lessons-strip .sh-lesson-item {
+      flex: 0 0 auto;
+      min-width: 210px;
+      max-width: 270px;
+      padding: 8px 10px;
+    }
+    .sh-focus-card {
+      padding: 14px 16px !important;
+      margin-bottom: 0 !important;
+    }
+    .sh-unified-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--th-border-soft);
+    }
+    .sh-unified-left,
+    .sh-unified-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sh-unified-left input[type="date"],
+    .sh-unified-left select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sh-inline-fmt-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 6px;
+      border-left: 1px solid var(--th-border-soft);
+    }
+    .sh-inline-fmt-group .sh-fmt-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      min-height: 29px;
+    }
+    .sh-qa-focus-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .sh-qa-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sh-focus-q {
+      min-height: 76px;
+      max-height: 220px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.55;
+      background: var(--th-surface-soft);
+    }
+    .sh-focus-a {
+      min-height: 220px;
+      max-height: 460px;
+      font-size: 15.5px;
+      line-height: 1.72;
+      background: var(--th-surface);
+    }
+    .sh-lower-card {
+      padding: 11px 14px !important;
+      margin-bottom: 0 !important;
+    }
+    .sh-lower-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sh-subpanel { display: none; }
+    .sh-subpanel.active { display: block; }
+
+    @media (min-width: 960px) {
+      .sh-qa-focus-stack {
+        grid-template-columns: minmax(290px, 34%) 1fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+      .sh-focus-q {
+        min-height: 270px;
+        max-height: 440px;
+        flex: 1;
+        font-size: 16.5px;
+        padding: 15px 16px;
+      }
+      .sh-focus-a {
+        min-height: 270px;
+        max-height: 500px;
+        flex: 1;
+        font-size: 16.5px;
+        padding: 15px 17px;
+      }
+    }
+
+    /* ============================================================
+       TINH GIẢN & LÀM DỊU GIAO DIỆN TOÀN BỘ WEB (CLEAN & CALM POLISH)
+       Giữ đủ 100% tính năng & tương thích Sáng / Tối / Galaxy / Màu tùy chỉnh
+       ============================================================ */
+    .card,
+    .profile-sheet-card,
+    .gamify-card,
+    .srec-hero-card,
+    .month-cal-card,
+    .quarter-card {
+      border-width: 1px;
+      border-color: var(--th-border-soft);
+      box-shadow: 0 2px 10px rgba(var(--th-heading-rgb), 0.045);
+    }
+
+    .top-bar { gap: 7px; }
+    .tabs {
+      border: 1px solid var(--th-border-soft);
+      box-shadow: 0 2px 12px rgba(var(--th-heading-rgb), 0.06);
+      padding: 4px 5px;
+      gap: 2px;
+    }
+    .tab-btn {
+      opacity: 0.78;
+      font-weight: 700;
+      transition: background 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+    .tab-btn:hover { opacity: 1; }
+    .tab-btn.active {
+      opacity: 1;
+      box-shadow: 0 1px 5px rgba(var(--th-heading-rgb), 0.1);
+    }
+    .tab-due-badge {
+      min-width: 14px;
+      height: 14px;
+      font-size: 8.5px;
+      padding: 0 3.5px;
+      background: #e05a5a;
+      box-shadow: 0 0 0 1.5px var(--th-surface);
+      opacity: 0.92;
+    }
+    .btn-theme-top,
+    .btn-settings-top {
+      border-width: 1px;
+      border-color: var(--th-border-soft);
+      box-shadow: 0 2px 8px rgba(var(--th-heading-rgb), 0.05);
+    }
+
+    #noticeBox {
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      border-radius: 11px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .notice-msg-text { flex: 1; min-width: 0; }
+    .notice-close-btn {
+      border: none;
+      background: rgba(0, 0, 0, 0.07);
+      color: inherit;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .notice-close-btn:hover { background: rgba(0, 0, 0, 0.14); }
+
+    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="time"], textarea {
+      border-width: 1px;
+      border-color: var(--th-border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    select:focus, input:focus, textarea:focus {
+      box-shadow: 0 0 0 2.5px rgba(var(--th-accent-rgb), 0.12);
+    }
+    .sh-rich-editor,
+    .rd-pane-box,
+    .wr-box {
+      border-width: 1px;
+    }
+    .rd-top-strip,
+    .wr-top-strip,
+    .sh-editor-meta-bar,
+    .rd-strip-row,
+    .wr-strip-row {
+      border-style: solid;
+      border-color: var(--th-border-soft);
+    }
+    .sh-sr-panel {
+      border-width: 1px;
+      border-color: var(--th-border-soft);
+      background: var(--th-surface-alt);
+    }
+    .sr-step-btn { border-width: 1px; }
+    .todo-group-card,
+    .sr-lesson-card,
+    .vocab-word-card,
+    .notebook-entry-card {
+      border-left-width: 3.5px;
+      box-shadow: 0 1px 6px rgba(var(--th-heading-rgb), 0.04);
+    }
+    .parking-bubble-btn {
+      width: 42px;
+      height: 42px;
+      font-size: 18px;
+      opacity: 0.92;
+      box-shadow: 0 4px 14px rgba(var(--th-accent-deep-rgb), 0.24);
+    }
+    .parking-bubble-btn:hover { opacity: 1; }
   </style>
 </head>
 <body>
@@ -14512,232 +14786,228 @@
          TAB 11: SHADOWING SPEAKING (CÂU HỎI + CÂU TRẢ LỜI + IN ĐẬM + NGÀY HỌC + TỪ NÓI SAI + AI ĐỌC CẢ BÀI)
          ========================================================= -->
     <div id="panelShadowing" class="tab-panel">
-      <div class="sh-desktop-grid">
-        <!-- Cột trái: Chọn ngày đã học & Danh sách các câu Speaking -->
-        <div class="sh-col-left">
-          <div class="card">
-            <div class="srec-section-head" style="margin-bottom:8px;">
-              <span class="srec-section-title">📅 Lịch học Shadowing</span>
-              <button type="button" class="btn-mini btn-mini-primary" onclick="createNewShadowingLesson()">＋ Câu mới</button>
+      <div class="sh-shell">
+        <!-- THANH NGANG LỊCH HỌC SHADOWING GỌN GÀNG TRÊN CÙNG -->
+        <div class="card sh-topbar-card">
+          <div class="sh-bar-row1">
+            <div class="rd-bar-brand">
+              <span class="rd-bar-title">🗣️ Shadowing</span>
+              <button type="button" class="btn-mini btn-mini-primary" style="padding:4px 9px;font-size:11px;" onclick="createNewShadowingLesson()">＋ Câu mới</button>
             </div>
 
-            <!-- Banner nhắc tự động: Các câu Shadowing đến hạn ôn Spaced Repetition hôm nay -->
-            <div id="shSrDueBox" class="sh-sr-due-box all-clear">
-              <div class="sh-sr-due-head">
-                <span id="shSrDueTitle" class="sh-sr-due-title">🔁 Cần ôn Shadowing hôm nay</span>
-                <span id="shSrDueCountPill" class="sr-due-count-pill">0 bài</span>
-              </div>
-              <div id="shSrDueList" class="sh-sr-due-list"></div>
+            <button type="button" id="shDuePillBtn" class="rd-due-pill-btn" title="Xem nhanh các câu Shadowing đến hạn ôn hôm nay" onclick="toggleShadowingDueStrip()">
+              <span id="shSrDueTitle">✅ Ôn lại:</span>
+              <span id="shSrDueCountPill">0</span>
+            </button>
+
+            <div class="rd-bar-date-nav">
+              <button type="button" class="todo-nav-btn" title="Ngày trước" onclick="shiftShadowingDate(-1)">‹</button>
+              <input type="date" id="shDatePicker" onchange="onShadowingDateFilterChange()" />
+              <button type="button" class="todo-nav-btn" title="Ngày sau" onclick="shiftShadowingDate(1)">›</button>
+              <button type="button" id="shTodayBtn" class="todo-today-btn" style="padding:4px 7px;font-size:10.5px;" onclick="jumpShadowingToToday()">Hôm nay</button>
             </div>
 
-            <div class="todo-date-bar" style="margin-bottom:8px;">
-              <div class="todo-date-nav">
-                <button type="button" class="todo-nav-btn" title="Ngày trước" onclick="shiftShadowingDate(-1)">‹</button>
-                <input type="date" id="shDatePicker" onchange="onShadowingDateFilterChange()" />
-                <button type="button" class="todo-nav-btn" title="Ngày sau" onclick="shiftShadowingDate(1)">›</button>
-                <button type="button" id="shTodayBtn" class="todo-today-btn" onclick="jumpShadowingToToday()">Hôm nay</button>
-              </div>
+            <div class="rd-bar-filters">
+              <button type="button" id="shModeByDateBtn" class="rd-fchip active" onclick="setShadowingListMode('date'); setShadowingBarExpanded(true);">Ngày</button>
+              <button type="button" id="shModeDueBtn" class="rd-fchip" onclick="setShadowingListMode('due'); setShadowingBarExpanded(true);">🔁 Đến hạn</button>
+              <button type="button" id="shModeAllBtn" class="rd-fchip" onclick="setShadowingListMode('all'); setShadowingBarExpanded(true);">Tất cả</button>
             </div>
-
-            <div class="sh-date-filter-row">
-              <div class="todo-filter-chips" style="flex-wrap:wrap;">
-                <button type="button" id="shModeByDateBtn" class="todo-filter-chip active" onclick="setShadowingListMode('date')">Theo ngày</button>
-                <button type="button" id="shModeDueBtn" class="todo-filter-chip" onclick="setShadowingListMode('due')">🔁 Đến hạn</button>
-                <button type="button" id="shModeAllBtn" class="todo-filter-chip" onclick="setShadowingListMode('all')">Tất cả</button>
-              </div>
-              <span id="shListCountPill" class="notebook-count-pill">0 bài</span>
-            </div>
-
-            <div id="shRecentDatesBar" class="sh-recent-dates"></div>
 
             <input
               type="text"
               id="shSearchInput"
-              placeholder="🔍 Tìm câu hỏi, bài nói hoặc từ sai..."
-              oninput="renderShadowingSidebar()"
-              style="margin-bottom:9px;"
+              class="rd-bar-search"
+              placeholder="🔍 Tìm câu nói..."
+              oninput="setShadowingBarExpanded(true); renderShadowingSidebar();"
             />
 
-            <div id="shLessonsList" class="sh-lessons-list"></div>
+            <button type="button" id="shBarToggleBtn" class="rd-bar-collapse-btn" title="Mở / Thu gọn danh sách bài Shadowing" onclick="toggleShadowingBarExpanded()">
+              📚 <span id="shListCountPill">0</span> ▾
+            </button>
+          </div>
+
+          <div id="shSrDueBox" class="rd-due-inline-strip">
+            <div id="shSrDueList" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+
+          <div id="shStripRow" class="rd-strip-row collapsed">
+            <div id="shRecentDatesBar" class="rd-strip-meta-line"></div>
+            <div id="shLessonsList" class="sh-lessons-strip"></div>
           </div>
         </div>
 
-        <!-- Cột phải: 2 ô Paste Câu hỏi & Câu trả lời (hỗ trợ In đậm) + Sân khấu AI Đọc & Chọn từ nói sai -->
-        <div class="sh-col-right">
-          <!-- Card 1: 2 ô Paste Câu hỏi & Câu trả lời + Thanh In đậm -->
-          <div class="card">
-            <div class="sh-editor-meta-bar">
-              <div class="sh-editor-meta-left">
-                <span style="font-size:12px;font-weight:800;color:var(--th-heading);">📅 Ngày học:</span>
-                <input type="date" id="shItemDateInput" onchange="onShadowingItemMetaChanged()" />
-                <select id="shItemPartSelect" onchange="onShadowingItemMetaChanged()" title="Phần Speaking">
-                  <option value="Part 1">Part 1</option>
-                  <option value="Part 2">Part 2</option>
-                  <option value="Part 3">Part 3</option>
-                  <option value="Speaking">Speaking</option>
-                </select>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span id="shPracticeRepPill" class="todo-stat-pill" style="cursor:pointer;" title="Bấm để cộng thêm 1 lần luyện" onclick="incrementShadowingPracticeCount()">🗣️ 0 lần</span>
-                <button type="button" class="btn-mini btn-mini-primary" onclick="saveCurrentShadowingLesson(true)">💾 Lưu bài</button>
-                <button type="button" class="btn-mini btn-mini-soft" style="color:#c62828;" title="Xóa bài đang mở" onclick="deleteCurrentShadowingLesson()">🗑️</button>
+        <!-- KHU VỰC FOCUS CHÍNH (100% BỀ RỘNG): 2 Ô CÂU HỎI & CÂU TRẢ LỜI SPEAKING -->
+        <div class="card sh-focus-card">
+          <div class="sh-unified-bar">
+            <div class="sh-unified-left">
+              <input type="date" id="shItemDateInput" title="Ngày học câu này" onchange="onShadowingItemMetaChanged()" />
+              <select id="shItemPartSelect" onchange="onShadowingItemMetaChanged()" title="Phần Speaking">
+                <option value="Part 1">Part 1</option>
+                <option value="Part 2">Part 2</option>
+                <option value="Part 3">Part 3</option>
+                <option value="Speaking">Speaking</option>
+              </select>
+              <div class="sh-inline-fmt-group">
+                <button type="button" class="sh-fmt-btn" title="In đậm chữ đang bôi đen (Ctrl+B)" onmousedown="event.preventDefault(); execShadowingBold();"><b>B</b></button>
+                <button type="button" class="sh-fmt-btn" title="Bỏ in đậm" onmousedown="event.preventDefault(); execShadowingUnbold();">B̸</button>
+                <button type="button" class="sh-fmt-btn mis-btn" title="Bôi đen từ nói sai rồi bấm để lưu & nghe phát âm" onmousedown="event.preventDefault(); markSelectedTextAsMispronounced();">🔴 Từ sai</button>
               </div>
             </div>
 
-            <!-- Thanh công cụ In đậm văn bản & Đánh dấu từ sai -->
-            <div class="sh-format-toolbar">
-              <div class="sh-format-btns">
-                <button type="button" class="sh-fmt-btn" title="In đậm đoạn văn bản đang bôi đen (Ctrl + B)" onmousedown="event.preventDefault(); execShadowingBold();">
-                  <b style="font-size:14px;">B</b> In đậm
-                </button>
-                <button type="button" class="sh-fmt-btn" title="Xóa in đậm đoạn đang bôi đen" onmousedown="event.preventDefault(); execShadowingUnbold();">
-                  🧹 Bỏ đậm
-                </button>
-                <button type="button" class="sh-fmt-btn mis-btn" title="Bôi đen từ/cụm từ bạn nói sai trong ô Câu trả lời rồi bấm để lưu & nghe phát âm" onmousedown="event.preventDefault(); markSelectedTextAsMispronounced();">
-                  🔴 Chọn từ sai &amp; Đọc
-                </button>
-              </div>
-              <span style="font-size:11px;font-weight:600;color:var(--th-muted);">💡 Bôi đen chữ rồi bấm <b>B</b> hoặc <b>Ctrl+B</b></span>
+            <div class="sh-unified-right">
+              <span id="shPracticeRepPill" class="todo-stat-pill" style="cursor:pointer;padding:4px 9px;font-size:11px;" title="Bấm để cộng thêm 1 lần luyện" onclick="incrementShadowingPracticeCount()">🗣️ 0 lần</span>
+              <button type="button" id="btnShQuickPlayTop" class="btn-mini btn-mini-soft" style="padding:5px 10px;font-size:11.5px;" title="Nghe AI đọc cả bài ngay" onclick="switchShadowingSubtab('player'); toggleShadowingFullRead();">▶ Nghe bài</button>
+              <button type="button" class="btn-mini btn-mini-primary" style="padding:5px 11px;font-size:11.5px;" onclick="saveCurrentShadowingLesson(true)">💾 Lưu</button>
+              <button type="button" class="btn-icon" style="padding:4px 8px;color:#c62828;" title="Xóa bài đang mở" onclick="deleteCurrentShadowingLesson()">🗑️</button>
             </div>
+          </div>
 
-            <!-- Ô 1: Paste Câu hỏi Speaking -->
-            <div style="margin-bottom:11px;">
+          <!-- 2 Ô FOCUS CHÍNH: CÂU HỎI & CÂU TRẢ LỜI SPEAKING -->
+          <div class="sh-qa-focus-stack">
+            <div class="sh-qa-box q-box">
               <div class="sh-box-header">
-                <label style="margin:0;">❓ Ô 1: Câu hỏi Speaking</label>
-                <button type="button" class="btn-speak" style="height:26px;font-size:11.5px;padding:0 9px;" onclick="speakShadowingQuestion(this)">🔊 Nghe câu hỏi</button>
+                <label style="margin:0;">❓ Câu hỏi Speaking</label>
+                <button type="button" class="btn-speak" style="height:26px;font-size:11.5px;padding:0 10px;" onclick="speakShadowingQuestion(this)">🔊 Nghe</button>
               </div>
               <div
                 id="shQuestionEditor"
-                class="sh-rich-editor"
+                class="sh-rich-editor sh-focus-q"
                 contenteditable="true"
                 spellcheck="false"
-                data-placeholder="Paste câu hỏi Speaking vào đây (VD: Describe a quiet place where you like to spend time...) — Hỗ trợ bôi đen in đậm Ctrl+B"
+                data-placeholder="Paste câu hỏi Speaking vào đây (hỗ trợ Ctrl+B để in đậm từ khóa)..."
                 oninput="onShadowingEditorInput()"
                 onpaste="handleShadowingCleanPaste(event)"
                 onkeydown="handleShadowingEditorKeydown(event)"
               ></div>
             </div>
 
-            <!-- Ô 2: Paste Câu trả lời Speaking -->
-            <div>
+            <div class="sh-qa-box a-box">
               <div class="sh-box-header">
-                <label style="margin:0;">💬 Ô 2: Câu trả lời Speaking (Bài nói của bạn)</label>
-                <span id="shAnswerWordStats" style="font-size:11px;font-weight:700;color:var(--th-muted);">0 từ • ~0 giây</span>
+                <label style="margin:0;">💬 Câu trả lời Speaking</label>
+                <span id="shAnswerWordStats" style="font-size:11.5px;font-weight:700;color:var(--th-muted);">0 từ • ~0 giây</span>
               </div>
               <div
                 id="shAnswerEditor"
-                class="sh-rich-editor answer-box"
+                class="sh-rich-editor sh-focus-a"
                 contenteditable="true"
                 spellcheck="false"
-                data-placeholder="Paste bài nói / câu trả lời Speaking vào đây... Bạn có thể bôi đen từ khóa, collocations rồi bấm B (hoặc Ctrl+B) để in đậm!"
+                data-placeholder="Paste bài nói / câu trả lời Speaking vào đây... Bôi đen từ khóa rồi nhấn Ctrl+B để in đậm."
                 oninput="onShadowingEditorInput()"
                 onpaste="handleShadowingCleanPaste(event)"
                 onkeydown="handleShadowingEditorKeydown(event)"
               ></div>
             </div>
+          </div>
+        </div>
 
-            <!-- Khung Spaced Repetition 5 mốc tích hợp trực tiếp cho bài Shadowing đang mở -->
-            <div id="shActiveSrPanel" class="sh-sr-panel">
-              <div class="sh-sr-panel-head">
-                <span id="shActiveSrTitle" class="sh-sr-panel-title">🔁 Lịch ôn Spaced Repetition (0/5)</span>
-                <div class="sh-sr-panel-actions">
-                  <button type="button" id="btnShSrTickDue" class="btn-sr-quick-done" style="display:none;padding:4px 9px;font-size:10.5px;" onclick="tickCurrentShadowingDueStep()">✓ Xong mốc đến hạn</button>
-                  <button type="button" class="btn-mini btn-mini-soft" style="padding:4px 8px;font-size:10.5px;" title="Tính lại 5 ngày ôn từ Ngày học & chu kỳ chuẩn" onclick="recalcCurrentShadowingSrSchedule()">🔄 Tính lại</button>
-                  <button type="button" class="btn-mini btn-mini-soft" style="padding:4px 8px;font-size:10.5px;" title="Đẩy sang tab Ôn tập tổng hợp" onclick="pushCurrentShadowingToGlobalSr()">📤 Tab Ôn tập</button>
+        <!-- KHU VỰC CÔNG CỤ PHỤ XẾP GỌN THÀNH 3 TAB CON BÊN DƯỚI (ĐẦY ĐỦ 100% TÍNH NĂNG) -->
+        <div class="card sh-lower-card">
+          <div class="sh-lower-tabs-bar">
+            <div class="dict-mode-tabs">
+              <button type="button" id="shSubBtnPlayer" class="dict-mode-btn active" style="padding:5px 11px;font-size:11.5px;" onclick="switchShadowingSubtab('player')">🗣️ AI Đọc &amp; Chạm từ</button>
+              <button type="button" id="shSubBtnMis" class="dict-mode-btn" style="padding:5px 11px;font-size:11.5px;" onclick="switchShadowingSubtab('mis')">🔴 Từ nói sai (<span id="shMisCount">0</span>)</button>
+              <button type="button" id="shSubBtnSr" class="dict-mode-btn" style="padding:5px 11px;font-size:11.5px;" onclick="switchShadowingSubtab('sr')">🔁 Lịch ôn SR</button>
+            </div>
+            <button type="button" id="shLowerToggleBtn" class="rd-bar-collapse-btn" onclick="toggleShadowingLowerOpen()">Thu gọn ▴</button>
+          </div>
+
+          <div id="shLowerBody">
+            <!-- Tab con 1: AI đọc bài & Chạm từng từ chọn từ sai -->
+            <div id="shSubPanelPlayer" class="sh-subpanel active">
+              <div class="sh-player-main-row">
+                <button type="button" id="btnShPlayAll" class="sh-play-primary-btn" onclick="toggleShadowingFullRead()">
+                  ▶ Đọc cả bài (Shadowing)
+                </button>
+                <button type="button" id="btnShStopAll" class="btn-mini btn-mini-soft" onclick="stopShadowingSpeech(true)" style="display:none;">
+                  ⏹ Dừng
+                </button>
+                <button type="button" id="btnShPauseGap" class="dict-toggle-pill" title="Đọc xong 1 câu tự nghỉ 2.5 giây để bạn nhại lại" onclick="toggleShadowingPauseGapMode()">
+                  ⏳ Chờ nhại: Tắt
+                </button>
+                <button type="button" id="btnShLoopAll" class="dict-toggle-pill" title="Đọc xong cả bài tự lặp lại" onclick="toggleShadowingLoopMode()">
+                  🔁 Lặp: Tắt
+                </button>
+              </div>
+
+              <div class="sh-voice-row">
+                <select id="shAccentSelect" onchange="onShadowingAccentChange()" title="Chọn giọng / ngôn ngữ">
+                  <option value="en-GB">🇬🇧 Anh - Anh (IELTS)</option>
+                  <option value="en-US">🇺🇸 Anh - Mỹ</option>
+                  <option value="en-AU">🇦🇺 Anh - Úc</option>
+                  <option value="fr-FR">🇫🇷 Tiếng Pháp</option>
+                  <option value="zh-CN">🇨🇳 Tiếng Trung</option>
+                  <option value="ko-KR">🇰🇷 Tiếng Hàn</option>
+                  <option value="ru-RU">🇷🇺 Tiếng Nga</option>
+                </select>
+                <select id="shVoiceSelect" onchange="onShadowingVoicePickChange()" title="Chọn giọng đọc AI trên máy" style="flex:1;min-width:145px;">
+                  <option value="">✨ Giọng tự nhiên tốt nhất</option>
+                </select>
+                <div class="sh-speed-chips" title="Tốc độ đọc Shadowing">
+                  <button type="button" class="sh-speed-chip" data-rate="0.7" onclick="setShadowingRate(0.7)">0.7x</button>
+                  <button type="button" class="sh-speed-chip" data-rate="0.85" onclick="setShadowingRate(0.85)">0.85x</button>
+                  <button type="button" class="sh-speed-chip active" data-rate="1" onclick="setShadowingRate(1)">1.0x</button>
+                  <button type="button" class="sh-speed-chip" data-rate="1.15" onclick="setShadowingRate(1.15)">1.15x</button>
+                  <button type="button" class="sh-speed-chip" data-rate="1.25" onclick="setShadowingRate(1.25)">1.25x</button>
                 </div>
               </div>
-              <div id="shActiveSrStepsGrid" class="sr-steps-grid"></div>
-              <div class="sh-sr-footer-hint">
-                <span id="shActiveSrHint">✨ Đọc hết 1 lượt Shadowing sẽ tự động tick mốc đến hạn hôm nay!</span>
-                <span id="shActiveSrCycleTag" style="color:var(--th-accent-deep);font-weight:800;">+1, +4, +11, +25, +55 ngày</span>
+
+              <div id="shLiveStatusBar" class="sh-live-status-bar">
+                <span id="shLiveStatusText">🔊 Đang đọc câu 1 / 1...</span>
+                <span id="shLiveStatusSub">Nhại theo giọng đọc nhé!</span>
               </div>
-            </div>
-          </div>
 
-          <!-- Card 2: AI đọc hết bài nói (Shadowing) + Bấm trực tiếp vào từ để chọn từ nói sai -->
-          <div class="card sh-player-card">
-            <div class="srec-section-head" style="margin-bottom:8px;">
-              <span class="srec-section-title">🗣️ AI Đọc Bài Nói &amp; Luyện Shadowing</span>
-              <span style="font-size:11px;font-weight:700;color:var(--th-accent-deep);">👆 Bấm vào từ bất kỳ trong bài để chọn từ nói sai &amp; nghe phát âm</span>
-            </div>
+              <div id="shInteractiveScript" class="sh-interactive-box"></div>
 
-            <div class="sh-player-main-row">
-              <button type="button" id="btnShPlayAll" class="sh-play-primary-btn" onclick="toggleShadowingFullRead()">
-                ▶ Đọc cả bài (Shadowing)
-              </button>
-              <button type="button" id="btnShStopAll" class="btn-mini btn-mini-soft" onclick="stopShadowingSpeech(true)" style="display:none;">
-                ⏹ Dừng
-              </button>
-              <button type="button" id="btnShPauseGap" class="dict-toggle-pill" title="Đọc xong 1 câu tự nghỉ 2.5 giây để bạn nhại lại rồi mới đọc câu tiếp theo" onclick="toggleShadowingPauseGapMode()">
-                ⏳ Dừng chờ nhại: Tắt
-              </button>
-              <button type="button" id="btnShLoopAll" class="dict-toggle-pill" title="Đọc xong cả bài tự lặp lại từ đầu" onclick="toggleShadowingLoopMode()">
-                🔁 Lặp bài: Tắt
-              </button>
-            </div>
-
-            <div class="sh-voice-row">
-              <select id="shAccentSelect" onchange="onShadowingAccentChange()" title="Chọn giọng / ngôn ngữ">
-                <option value="en-GB">🇬🇧 Anh - Anh (IELTS)</option>
-                <option value="en-US">🇺🇸 Anh - Mỹ</option>
-                <option value="en-AU">🇦🇺 Anh - Úc</option>
-                <option value="fr-FR">🇫🇷 Tiếng Pháp</option>
-                <option value="zh-CN">🇨🇳 Tiếng Trung</option>
-                <option value="ko-KR">🇰🇷 Tiếng Hàn</option>
-                <option value="ru-RU">🇷🇺 Tiếng Nga</option>
-              </select>
-              <select id="shVoiceSelect" onchange="onShadowingVoicePickChange()" title="Chọn giọng đọc AI trên máy" style="flex:1;min-width:145px;">
-                <option value="">✨ Giọng tự nhiên tốt nhất</option>
-              </select>
-              <div class="sh-speed-chips" title="Tốc độ đọc Shadowing">
-                <button type="button" class="sh-speed-chip" data-rate="0.7" onclick="setShadowingRate(0.7)">0.7x</button>
-                <button type="button" class="sh-speed-chip" data-rate="0.85" onclick="setShadowingRate(0.85)">0.85x</button>
-                <button type="button" class="sh-speed-chip active" data-rate="1" onclick="setShadowingRate(1)">1.0x</button>
-                <button type="button" class="sh-speed-chip" data-rate="1.15" onclick="setShadowingRate(1.15)">1.15x</button>
-                <button type="button" class="sh-speed-chip" data-rate="1.25" onclick="setShadowingRate(1.25)">1.25x</button>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <span style="font-size:11px;color:var(--th-muted);font-weight:600;">
+                  👆 Bấm vào từ bất kỳ để đánh dấu từ sai &amp; nghe phát âm • Bấm 🔊 đầu câu để nghe riêng từng câu
+                </span>
+                <button type="button" class="sh-fmt-btn mis-btn" style="padding:4px 9px;font-size:11px;" onmousedown="event.preventDefault(); markSelectedTextAsMispronounced();">
+                  🔴 Chọn cụm đang bôi đen
+                </button>
               </div>
             </div>
 
-            <div id="shLiveStatusBar" class="sh-live-status-bar">
-              <span id="shLiveStatusText">🔊 Đang đọc câu 1 / 1...</span>
-              <span id="shLiveStatusSub">Nhại theo giọng đọc nhé!</span>
-            </div>
+            <!-- Tab con 2: Danh sách từ nói sai -->
+            <div id="shSubPanelMis" class="sh-subpanel">
+              <div class="srec-section-head" style="margin-bottom:6px;">
+                <span style="font-size:12px;color:var(--th-muted);font-weight:600;">Bấm vào từ để nghe chuẩn • <b>🐢</b> đọc chậm • <b>📖</b> lưu vào Từ vựng</span>
+                <div class="srec-head-actions">
+                  <button type="button" id="btnShDrillMis" class="btn-mini btn-mini-primary" style="padding:5px 10px;font-size:11.5px;" onclick="drillAllShadowingMisWords()">🔊 Đọc tất cả</button>
+                  <button type="button" class="btn-mini btn-mini-soft" style="padding:5px 9px;font-size:11.5px;color:#c62828;" onclick="clearAllShadowingMisWords()">🧹 Xóa hết</button>
+                </div>
+              </div>
 
-            <div id="shInteractiveScript" class="sh-interactive-box"></div>
+              <div id="shMisWordsWrap" class="sh-mis-chips-wrap"></div>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
-              <span style="font-size:11px;color:var(--th-muted);font-weight:600;">
-                💡 Bấm <b>🔊</b> đầu mỗi câu để nghe riêng câu đó • Bôi đen cụm nhiều từ rồi bấm nút bên phải nếu nói sai cả cụm:
-              </span>
-              <button type="button" class="sh-fmt-btn mis-btn" style="padding:4px 9px;font-size:11.5px;" onmousedown="event.preventDefault(); markSelectedTextAsMispronounced();">
-                🔴 Chọn cụm đang bôi đen &amp; Đọc
-              </button>
-            </div>
-          </div>
-
-          <!-- Card 3: Danh sách từ tôi đã nói sai (bấm để nghe phát âm / đọc chậm / đọc lần lượt) -->
-          <div class="card">
-            <div class="srec-section-head" style="margin-bottom:6px;">
-              <span class="srec-section-title">🔴 Từ tôi đã nói sai (<span id="shMisCount">0</span>)</span>
-              <div class="srec-head-actions">
-                <button type="button" id="btnShDrillMis" class="btn-mini btn-mini-primary" onclick="drillAllShadowingMisWords()">🔊 Đọc tất cả từ sai</button>
-                <button type="button" class="btn-mini btn-mini-soft" style="color:#c62828;" onclick="clearAllShadowingMisWords()">🧹 Xóa hết</button>
+              <div class="todo-add-row">
+                <input
+                  type="text"
+                  id="shManualMisInput"
+                  placeholder="+ Gõ từ / cụm từ bạn nói sai rồi nhấn Enter để thêm & nghe phát âm..."
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addManualShadowingMisWord(); }"
+                />
+                <button type="button" class="btn-mini btn-mini-primary" style="white-space:nowrap;" onclick="addManualShadowingMisWord()">🔊 Thêm &amp; Đọc</button>
               </div>
             </div>
-            <div style="font-size:11.5px;color:var(--th-muted);margin-bottom:6px;">
-              Bấm vào từ để nghe lại phát âm chuẩn • Bấm <b>🐢</b> để nghe đọc chậm từng âm • Bấm <b>📖</b> để lưu vào mục Từ vựng.
-            </div>
 
-            <div id="shMisWordsWrap" class="sh-mis-chips-wrap"></div>
-
-            <div class="todo-add-row">
-              <input
-                type="text"
-                id="shManualMisInput"
-                placeholder="+ Hoặc gõ từ / cụm từ bạn nói sai rồi nhấn Enter để thêm & nghe phát âm..."
-                onkeydown="if(event.key==='Enter'){ event.preventDefault(); addManualShadowingMisWord(); }"
-              />
-              <button type="button" class="btn-mini btn-mini-primary" style="white-space:nowrap;" onclick="addManualShadowingMisWord()">🔊 Thêm &amp; Đọc</button>
+            <!-- Tab con 3: Lịch ôn Spaced Repetition 5 mốc -->
+            <div id="shSubPanelSr" class="sh-subpanel">
+              <div id="shActiveSrPanel" class="sh-sr-panel" style="margin-top:0;">
+                <div class="sh-sr-panel-head">
+                  <span id="shActiveSrTitle" class="sh-sr-panel-title">🔁 Lịch ôn Spaced Repetition (0/5)</span>
+                  <div class="sh-sr-panel-actions">
+                    <button type="button" id="btnShSrTickDue" class="btn-sr-quick-done" style="display:none;padding:4px 9px;font-size:10.5px;" onclick="tickCurrentShadowingDueStep()">✓ Xong mốc đến hạn</button>
+                    <button type="button" class="btn-mini btn-mini-soft" style="padding:4px 8px;font-size:10.5px;" title="Tính lại 5 ngày ôn từ Ngày học" onclick="recalcCurrentShadowingSrSchedule()">🔄 Tính lại</button>
+                    <button type="button" class="btn-mini btn-mini-soft" style="padding:4px 8px;font-size:10.5px;" title="Đẩy sang tab Ôn tập tổng hợp" onclick="pushCurrentShadowingToGlobalSr()">📤 Tab Ôn tập</button>
+                  </div>
+                </div>
+                <div id="shActiveSrStepsGrid" class="sr-steps-grid"></div>
+                <div class="sh-sr-footer-hint">
+                  <span id="shActiveSrHint">✨ Đọc hết 1 lượt Shadowing sẽ tự động tick mốc đến hạn hôm nay!</span>
+                  <span id="shActiveSrCycleTag" style="color:var(--th-accent-deep);font-weight:800;">+1, +4, +11, +25, +55 ngày</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -14788,21 +15058,18 @@
             </button>
           </div>
 
-          <!-- Dải nhắc 1 dòng gọn gàng (chỉ hiện khi có bài Reading đến hạn hôm nay) -->
           <div id="rdSrDueBox" class="rd-due-inline-strip">
             <div id="rdSrDueList" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
           </div>
 
-          <!-- Hàng 2: Danh sách bài Reading cuộn ngang gọn gàng -->
           <div id="rdStripRow" class="rd-strip-row collapsed">
             <div id="rdRecentDatesBar" class="rd-strip-meta-line"></div>
             <div id="rdArticlesList" class="rd-articles-list"></div>
           </div>
         </div>
 
-        <!-- KHU VỰC CHÍNH CHIẾM 100% BỀ RỘNG: 2 Ô CÂU GỐC & BÀI DỊCH TO NHẤT -->
+        <!-- KHU VỰC CHÍNH: DÁN BÀI (ANH + VIỆT) & 2 Ô TẬP DỊCH GỌN SẠCH -->
         <div class="card rd-main-card">
-          <!-- Thanh thông tin bài gọn 1 dòng -->
           <div class="rd-top-strip">
             <input
               type="text"
@@ -14817,33 +15084,51 @@
             <button type="button" class="btn-icon" style="padding:5px 8px;color:#c62828;" title="Xóa bài Reading đang mở" onclick="deleteCurrentReadingArticle()">🗑️</button>
           </div>
 
-          <!-- Khung dán bài Reading (tự đóng gọn 0px khi đang tập dịch, tự mở khi tạo bài mới hoặc bấm nút Dán / Sửa bài) -->
+          <!-- Khung dán 2 ô: Bài đọc Tiếng Anh & Bản dịch Tiếng Việt của bạn -->
           <details id="rdPasteDetails" class="rd-paste-drawer">
             <summary>
-              <span>📋 Paste bài Reading tiếng Anh (tự tách từng đoạn &amp; từng câu)</span>
+              <span>📋 Dán bài đọc Tiếng Anh &amp; Bản dịch Tiếng Việt của bạn</span>
               <span id="rdPasteToggleLbl" style="font-size:11.5px;color:var(--th-accent-hover);">Thu gọn ▾</span>
             </summary>
             <div class="ringtone-body">
-              <div style="font-size:11.5px;color:var(--th-muted);line-height:1.4;">
-                Dán 1 đoạn hoặc nguyên bài IELTS Reading vào đây (<b>mỗi đoạn cách nhau bằng Enter xuống dòng</b>). Web sẽ tự chia từng đoạn &amp; từng câu để bạn tập dịch và tự dịch sang tiếng Việt!
+              <div style="font-size:11.5px;color:var(--th-muted);line-height:1.45;">
+                Mỗi đoạn cách nhau 1 dòng Enter. Web tự chia từng đoạn &amp; ghép từng câu Anh – Việt từ chính bản dịch bạn dán vào.
               </div>
-              <textarea
-                id="rdRawInput"
-                style="min-height:135px;font-size:13.5px;line-height:1.55;"
-                placeholder="Paste đoạn hoặc cả bài Reading tiếng Anh vào đây...&#10;&#10;Ví dụ:&#10;Urban farming has gained remarkable momentum in recent decades as cities seek sustainable ways to feed growing populations.&#10;&#10;By converting unused rooftops into productive green spaces, communities can cut down on food miles and lower carbon emissions."
-              ></textarea>
-              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-                <button type="button" id="btnRdBuildPassage" class="btn-mini btn-mini-primary" style="padding:8px 14px;" onclick="buildReadingFromPaste()">
-                  ✨ Bắt đầu tập dịch &amp; Dịch sang Tiếng Việt
+              <div class="rd-paste-grid">
+                <div class="rd-paste-col">
+                  <div class="rd-paste-col-lbl">
+                    <span>🇬🇧 Bài đọc Tiếng Anh</span>
+                    <button type="button" class="btn-link-tag" style="font-size:11px;" onclick="document.getElementById('rdRawInput').value='';">Xóa</button>
+                  </div>
+                  <textarea
+                    id="rdRawInput"
+                    style="min-height:165px;font-size:13.5px;line-height:1.55;"
+                    placeholder="Paste bài đọc tiếng Anh vào đây...&#10;&#10;Mỗi đoạn cách nhau bằng Enter."
+                  ></textarea>
+                </div>
+                <div class="rd-paste-col">
+                  <div class="rd-paste-col-lbl">
+                    <span>🇻🇳 Bản dịch Tiếng Việt của bạn</span>
+                    <button type="button" class="btn-link-tag" style="font-size:11px;" onclick="document.getElementById('rdRawViInput').value='';">Xóa</button>
+                  </div>
+                  <textarea
+                    id="rdRawViInput"
+                    style="min-height:165px;font-size:13.5px;line-height:1.55;"
+                    placeholder="Paste bản dịch tiếng Việt tương ứng của bạn vào đây...&#10;&#10;Có thể để trống nếu muốn tự gõ dịch dần từng câu."
+                  ></textarea>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:4px;">
+                <button type="button" id="btnRdBuildPassage" class="btn-mini btn-mini-primary" style="padding:8px 16px;" onclick="buildReadingFromPaste()">
+                  ✨ Tạo bài &amp; Bắt đầu
                 </button>
-                <button type="button" class="btn-mini btn-mini-soft" onclick="document.getElementById('rdRawInput').value='';">🧹 Xóa ô dán</button>
+                <button type="button" class="btn-mini btn-mini-soft" onclick="document.getElementById('rdRawInput').value=''; document.getElementById('rdRawViInput').value='';">🧹 Xóa cả 2 ô</button>
               </div>
             </div>
           </details>
 
-          <!-- Sân khấu Dịch bài (Từng câu | Full đoạn | Full cả bài) -->
+          <!-- Sân khấu Dịch bài (Từng câu | Full đoạn | Cả bài) -->
           <div id="rdWorkspaceWrap" style="display:none;">
-            <!-- Thanh chuyển chế độ + Điều hướng đoạn/câu gom gọn 1 hàng -->
             <div class="rd-stage-topbar">
               <div class="dict-mode-tabs">
                 <button type="button" id="rdViewBtnPractice" class="dict-mode-btn active" style="padding:5px 10px;font-size:11.5px;" onclick="switchReadingView('practice')">✍️ Từng câu</button>
@@ -14863,41 +15148,37 @@
               </div>
             </div>
 
-            <!-- Thanh chọn đoạn cuộn ngang 1 dòng gọn + thanh tiến độ mảnh -->
             <div id="rdParaPillsBar" class="rd-para-pills"></div>
             <div class="todo-progress-track" style="height:5px;margin-bottom:10px;">
               <div id="rdOverallProgFill" class="todo-progress-fill"></div>
             </div>
 
-            <!-- CHẾ ĐỘ 1: TẬP DỊCH TỪNG CÂU — 2 Ô TO NHẤT -->
+            <!-- CHẾ ĐỘ 1: TẬP DỊCH TỪNG CÂU — 2 Ô TO & THOÁNG -->
             <div id="rdPracticeView">
-              <!-- 2 Ô TRÁI (CÂU GỐC TRONG BÀI READING) - PHẢI (BÀI DỊCH CỦA BẠN) -->
               <div class="rd-split-grid">
-                <!-- Ô bên trái: 1 câu trong bài Reading -->
                 <div class="rd-pane-box en-box">
                   <div class="rd-pane-head">
-                    <span class="rd-pane-lbl">🇬🇧 Câu gốc trong bài Reading <span style="font-weight:600;color:var(--th-muted);font-size:11px;">• Bôi đen từ để 🔍 Tra</span></span>
+                    <span class="rd-pane-lbl">🇬🇧 Câu gốc <span style="font-weight:600;color:var(--th-muted);font-size:11px;">• Bôi đen từ để 🔍 Tra</span></span>
                     <button type="button" class="btn-speak" style="height:28px;font-size:12px;padding:0 10px;" onclick="this.blur(); speakCurrentReadingSentence(this)">🔊 Nghe</button>
                   </div>
                   <div id="rdCurrentEnSentence" class="rd-en-sentence"></div>
                 </div>
 
-                <!-- Ô bên phải: Người dùng gõ bài dịch tiếng Việt -->
                 <div class="rd-pane-box">
                   <div class="rd-pane-head">
-                    <span class="rd-pane-lbl">🇻🇳 Bài dịch của bạn</span>
-                    <span style="font-size:11px;font-weight:700;color:var(--th-muted);">Enter: Đáp án / Tiếp • Shift+Enter: Xuống dòng</span>
+                    <span class="rd-pane-lbl">🇻🇳 Bài tập dịch của bạn</span>
+                    <span style="font-size:11px;font-weight:600;color:var(--th-muted);">Enter: Đối chiếu / Tiếp</span>
                   </div>
                   <textarea
                     id="rdUserTransInput"
                     class="rd-user-textarea"
-                    placeholder="Gõ bản dịch tiếng Việt của bạn vào đây rồi nhấn Enter..."
+                    placeholder="Gõ bản dịch tiếng Việt của bạn vào đây rồi nhấn Enter để đối chiếu..."
                     oninput="onReadingUserDraftInput()"
                     onkeydown="handleReadingInputKeydown(event)"
                   ></textarea>
                   <div class="rd-pane-actions">
                     <button type="button" id="btnRdSubmitSent" class="dict-btn dict-btn-check" onclick="this.blur(); submitReadingSentence();">
-                      ✓ Xem bản dịch &amp; Từ hay<kbd class="fc-kbd">Enter</kbd>
+                      ✓ Đối chiếu bản dịch<kbd class="fc-kbd">Enter</kbd>
                     </button>
                     <button type="button" id="btnRdNextAction" class="dict-btn dict-btn-next" style="display:none;" onclick="this.blur(); advanceAfterReadingReveal();">
                       Câu tiếp →<kbd class="fc-kbd">Enter</kbd>
@@ -14906,45 +15187,33 @@
                 </div>
               </div>
 
-              <!-- Khung hiện ra sau khi Enter: Bản dịch của web + Từ/Cụm từ tiếng Anh hay & Nghĩa -->
+              <!-- Khung đối chiếu sau khi Enter: Bản dịch bạn đã dán + Ghi chú từ hay -->
               <div id="rdRevealBox" class="rd-reveal-box">
                 <div class="rd-ref-trans-card">
                   <div class="rd-ref-trans-head">
-                    <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                      <span>🌐 Bản dịch học thuật chuẩn IELTS</span>
-                      <span id="rdTransSourceBadge" class="rd-source-badge auto-src">🌐 Tự động</span>
-                    </span>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                      <button type="button" class="btn-link-tag" style="color:#2e7d32;" onclick="this.blur(); editCurrentReadingRefTranslation();">✏️ Sửa bản dịch</button>
-                      <button type="button" class="btn-link-tag" style="color:#2e7d32;" onclick="this.blur(); retranslateCurrentReadingSentence();">🔄 Dịch lại</button>
-                    </div>
+                    <span>🇻🇳 Bản dịch Tiếng Việt bạn đã dán</span>
+                    <button type="button" class="btn-link-tag" style="color:#2e7d32;" onclick="this.blur(); editCurrentReadingRefTranslation();">✏️ Sửa câu này</button>
                   </div>
-                  <div id="rdRefTransBody" class="rd-ref-trans-body">⏳ Đang dịch sang tiếng Việt...</div>
+                  <div id="rdRefTransBody" class="rd-ref-trans-body"></div>
                 </div>
 
-                <div class="rd-phrases-card">
+                <div class="rd-phrases-card" style="padding:10px 12px;">
                   <div class="srec-section-head" style="margin-bottom:4px;">
-                    <span class="srec-section-title" style="font-size:13px;">✨ Từ vựng / Cụm từ học thuật quan trọng (theo ngữ cảnh câu)</span>
-                    <div class="srec-head-actions">
-                      <button type="button" id="btnRdRescanPhrases" class="btn-mini btn-mini-soft" style="padding:4px 9px;font-size:11px;" title="Quét lại các cụm từ, thành ngữ, phrasal verbs & collocations hay trong câu này" onclick="this.blur(); rescanCurrentReadingSentencePhrases();">🔍 Quét cụm hay</button>
-                      <button type="button" id="btnRdAiExtract" class="btn-mini btn-mini-soft" style="padding:4px 9px;font-size:11px;" title="Dịch sát nghĩa, đúng logic + trích cụm/từ học thuật theo ngữ cảnh bằng AI (Gemini/Groq/OpenAI)" onclick="this.blur(); analyzeCurrentReadingSentenceWithAi();">🤖 Dịch chuẩn AI (câu này)</button>
-                      <button type="button" id="btnRdAiPara" class="btn-mini btn-mini-soft" style="padding:4px 9px;font-size:11px;" title="Dịch nguyên đoạn hiện tại theo đúng ngữ cảnh 3 tiêu chí IELTS Reading" onclick="this.blur(); translateCurrentReadingParagraphWithAi(true);">✨ Dịch AI cả đoạn</button>
-                    </div>
+                    <span class="srec-section-title" style="font-size:12.5px;">📌 Ghi chú từ / cụm từ hay</span>
                   </div>
                   <div id="rdSentencePhrasesGrid" class="rd-phrases-grid"></div>
-
                   <div class="todo-add-row" style="margin-top:4px;">
                     <input
                       type="text"
                       id="rdAddPhraseEn"
-                      placeholder="+ Thêm từ/cụm hay (VD: gain momentum)"
+                      placeholder="+ Từ / cụm tiếng Anh..."
                       style="flex:1;"
                       onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomReadingPhrase(); }"
                     />
                     <input
                       type="text"
                       id="rdAddPhraseVi"
-                      placeholder="Nghĩa tiếng Việt (bỏ trống để tự dịch)"
+                      placeholder="Nghĩa tiếng Việt..."
                       style="flex:1;"
                       onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomReadingPhrase(); }"
                     />
@@ -14954,65 +15223,64 @@
               </div>
             </div>
 
-            <!-- CHẾ ĐỘ 2: FULL ĐOẠN VĂN VỪA DỊCH XONG (TIẾNG ANH + TIẾNG VIỆT) -->
+            <!-- CHẾ ĐỘ 2: FULL ĐOẠN VĂN SONG NGỮ -->
             <div id="rdParagraphView" style="display:none;">
               <div id="rdParaCompleteBanner" class="rd-complete-banner">
                 <div>
                   <div id="rdParaBannerTitle" class="dict-complete-title">🎉 Hoàn thành Đoạn 1!</div>
-                  <div id="rdParaBannerSub" class="dict-complete-sub">Đối chiếu toàn bộ đoạn tiếng Anh bên trái và bản dịch tiếng Việt bên phải nhé.</div>
+                  <div id="rdParaBannerSub" class="dict-complete-sub">Chạm vào từng câu để đối chiếu cặp câu Anh – Việt.</div>
                 </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap;">
                   <button type="button" id="btnRdContinueNextPara" class="btn-mini btn-mini-primary" onclick="this.blur(); goToNextReadingParagraph();">▶ Dịch đoạn tiếp theo →<kbd class="fc-kbd">Enter</kbd></button>
-                  <button type="button" id="btnRdParaAiRetrans" class="btn-mini btn-mini-soft" onclick="this.blur(); translateCurrentReadingParagraphWithAi(true);">✨ Dịch lại đoạn bằng AI (3 tiêu chí)</button>
                   <button type="button" class="btn-mini btn-mini-soft" onclick="switchReadingView('practice')">✍️ Quay lại tập dịch</button>
                 </div>
               </div>
 
               <div class="rd-mode-bar" style="margin-bottom:9px;">
                 <div class="dict-mode-tabs">
-                  <button type="button" id="rdParaSrcWebBtn" class="dict-mode-btn active" onclick="setReadingBilingualSource('web')">🌐 Bản dịch của web</button>
-                  <button type="button" id="rdParaSrcUserBtn" class="dict-mode-btn" onclick="setReadingBilingualSource('user')">✍️ Bản dịch của tôi</button>
+                  <button type="button" id="rdParaSrcWebBtn" class="dict-mode-btn active" onclick="setReadingBilingualSource('pasted')">📋 Bản dịch đã dán</button>
+                  <button type="button" id="rdParaSrcUserBtn" class="dict-mode-btn" onclick="setReadingBilingualSource('user')">✍️ Bài tôi tự gõ</button>
                 </div>
-                <span style="font-size:11.5px;color:var(--th-muted);font-weight:600;">👆 Chạm vào câu bất kỳ để làm nổi bật cặp câu Anh – Việt</span>
+                <span style="font-size:11.5px;color:var(--th-muted);font-weight:600;">👆 Chạm câu bất kỳ để làm nổi bật cặp câu</span>
               </div>
 
               <div id="rdParaBilingualWrap" class="rd-bilingual-grid"></div>
 
-              <div class="rd-phrases-card">
+              <div id="rdParaPhrasesCard" class="rd-phrases-card" style="display:none;">
                 <div class="srec-section-head" style="margin-bottom:4px;">
-                  <span id="rdParaVocabTitle" class="srec-section-title" style="font-size:13px;">✨ Từ &amp; cụm từ hay trong đoạn này</span>
+                  <span id="rdParaVocabTitle" class="srec-section-title" style="font-size:13px;">📌 Từ &amp; cụm từ đã ghi chú trong đoạn này</span>
                 </div>
                 <div id="rdParaPhrasesGrid" class="rd-phrases-grid" style="margin-bottom:0;"></div>
               </div>
             </div>
 
-            <!-- CHẾ ĐỘ 3: FULL NGUYÊN BÀI READING (TIẾNG ANH + BẢN DỊCH TIẾNG VIỆT) -->
+            <!-- CHẾ ĐỘ 3: FULL NGUYÊN BÀI READING SONG NGỮ -->
             <div id="rdFullArticleView" style="display:none;">
               <div id="rdFullCompleteBanner" class="rd-complete-banner">
                 <div>
-                  <div id="rdFullBannerTitle" class="dict-complete-title">🏆 Tuyệt vời! Bạn đã dịch xong toàn bộ bài Reading!</div>
-                  <div id="rdFullBannerSub" class="dict-complete-sub">Đọc lại trọn vẹn bản gốc tiếng Anh và bản dịch tiếng Việt song song bên dưới để thấm sâu cấu trúc &amp; từ vựng.</div>
+                  <div id="rdFullBannerTitle" class="dict-complete-title">🏆 Hoàn thành bài Reading!</div>
+                  <div id="rdFullBannerSub" class="dict-complete-sub">Đọc lại trọn vẹn bản gốc tiếng Anh và bản dịch tiếng Việt song song.</div>
                 </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap;">
-                  <button type="button" class="btn-mini btn-mini-primary" onclick="saveAllReadingPhrasesToVocab()">📖 Lưu toàn bộ cụm hay vào Từ vựng</button>
-                  <button type="button" class="btn-mini btn-mini-soft" onclick="restartReadingPracticeRound()">🔄 Ôn dịch lại từ đầu</button>
+                  <button type="button" id="btnRdSaveAllPhrases" class="btn-mini btn-mini-primary" onclick="saveAllReadingPhrasesToVocab()">📖 Lưu cụm ghi chú vào Từ vựng</button>
+                  <button type="button" class="btn-mini btn-mini-soft" onclick="restartReadingPracticeRound()">🔄 Ôn dịch lại</button>
                   <button type="button" class="btn-mini btn-mini-soft" onclick="switchReadingView('practice')">✍️ Xem từng câu</button>
                 </div>
               </div>
 
               <div class="rd-mode-bar" style="margin-bottom:9px;">
                 <div class="dict-mode-tabs">
-                  <button type="button" id="rdFullSrcWebBtn" class="dict-mode-btn active" onclick="setReadingBilingualSource('web')">🌐 Bản dịch của web</button>
-                  <button type="button" id="rdFullSrcUserBtn" class="dict-mode-btn" onclick="setReadingBilingualSource('user')">✍️ Bản dịch của tôi</button>
+                  <button type="button" id="rdFullSrcWebBtn" class="dict-mode-btn active" onclick="setReadingBilingualSource('pasted')">📋 Bản dịch đã dán</button>
+                  <button type="button" id="rdFullSrcUserBtn" class="dict-mode-btn" onclick="setReadingBilingualSource('user')">✍️ Bài tôi tự gõ</button>
                 </div>
-                <span style="font-size:11.5px;color:var(--th-muted);font-weight:600;">👆 Chạm vào câu bất kỳ để đối chiếu cặp câu Anh – Việt</span>
+                <span style="font-size:11.5px;color:var(--th-muted);font-weight:600;">👆 Chạm câu bất kỳ để làm nổi bật cặp câu</span>
               </div>
 
               <div id="rdFullBilingualWrap" class="rd-bilingual-grid"></div>
 
-              <div class="rd-phrases-card">
+              <div id="rdFullPhrasesCard" class="rd-phrases-card" style="display:none;">
                 <div class="srec-section-head" style="margin-bottom:4px;">
-                  <span id="rdFullVocabTitle" class="srec-section-title" style="font-size:13px;">📚 Tổng hợp từ &amp; cụm từ hay của cả bài</span>
+                  <span id="rdFullVocabTitle" class="srec-section-title" style="font-size:13px;">📚 Tổng hợp từ &amp; cụm từ đã ghi chú</span>
                 </div>
                 <div id="rdFullPhrasesGrid" class="rd-phrases-grid" style="margin-bottom:0;"></div>
               </div>
@@ -15020,94 +15288,8 @@
           </div>
         </div>
 
-        <!-- KHU VỰC CÔNG CỤ PHỤ XẾP GỌN BÊN DƯỚI (LỊCH ÔN SR • BỘ MÁY DỊCH AI • PROMPT) -->
+        <!-- LỊCH ÔN SPACED REPETITION 5 MỐC GỌN GÀNG BÊN DƯỚI -->
         <div class="card rd-lower-card">
-          <div class="rd-tools-grid" style="margin-bottom:9px;">
-            <!-- Bộ máy dịch chuẩn IELTS Reading -->
-            <details id="rdEngineDetails" class="rd-engine-details">
-              <summary>
-                <span>🧠 Bộ máy dịch IELTS (3 tiêu chí)</span>
-                <span id="rdEngineStatusPill" class="rd-engine-status-pill">🌐 Miễn phí nâng cấp</span>
-              </summary>
-              <div class="ringtone-body">
-                <div class="rd-criteria-preview">
-                  <b>🎯 Tiêu chí dịch mặc định đang áp dụng:</b><br/>
-                  1. Dịch sát nghĩa &amp; giữ đúng logic câu gốc, không dịch thoát ý quá đà.<br/>
-                  2. Giữ giọng văn học thuật, khách quan, tự nhiên.<br/>
-                  3. Liệt kê từ vựng/cụm từ học thuật quan trọng kèm nghĩa theo đúng ngữ cảnh bài.
-                </div>
-
-                <div class="dict-engine-grid" style="margin-bottom:4px;">
-                  <div>
-                    <label for="rdAiProviderSelect" style="font-size:11.5px;">⚡ Chọn bộ máy dịch</label>
-                    <select id="rdAiProviderSelect" onchange="onReadingAiProviderChange()">
-                      <option value="auto">✨ Tự động (Dùng AI theo ngữ cảnh cả đoạn nếu có Key)</option>
-                      <option value="gemini">✨ Google Gemini API (Khuyên dùng • Miễn phí tại aistudio.google.com)</option>
-                      <option value="groq">⚡ Groq API — Llama 3.3 70B (Miễn phí tại console.groq.com)</option>
-                      <option value="openai">🤖 OpenAI API — GPT-4o-mini</option>
-                      <option value="free">🌐 Miễn phí không cần Key (Google Dịch + Kho học thuật IELTS)</option>
-                    </select>
-                  </div>
-                  <div id="rdAiKeyWrap">
-                    <label id="rdAiKeyLabel" for="rdAiKeyInput" style="font-size:11.5px;">🔑 API Key (lưu an toàn trên máy bạn)</label>
-                    <div class="ipa-input-wrap">
-                      <input type="text" id="rdAiKeyInput" class="masked-secret-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="Dán Gemini (AIza... / AQ....), Groq (gsk_...) hoặc OpenAI key..." oninput="saveReadingAiPrefsFromForm(true)" /><button type="button" class="btn-ipa-fetch" style="padding:8px;" title="Hiện / Ẩn API key" onclick="toggleSecretMask('rdAiKeyInput', this)">👁️</button>
-                      <button type="button" id="btnRdTestAiKey" class="btn-ipa-fetch" onclick="testReadingAiConnection()">🧪 Thử</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label for="rdCriteriaInput" style="font-size:11.5px;">📜 Tùy chỉnh yêu cầu / tiêu chí dịch gửi AI</label>
-                  <textarea id="rdCriteriaInput" style="min-height:80px;font-size:12.5px;line-height:1.48;"></textarea>
-                </div>
-
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="button" class="btn-mini btn-mini-primary" onclick="saveReadingAiPrefsFromForm(false)">💾 Lưu bộ máy dịch</button>
-                    <button type="button" class="btn-mini btn-mini-soft" onclick="resetReadingCriteriaDefault()">↩ Mặc định 3 tiêu chí</button>
-                  </div>
-                  <button type="button" class="btn-mini btn-mini-soft" onclick="retranslateWholeReadingArticleWithAi()">✨ Dịch lại cả bài bằng AI</button>
-                </div>
-              </div>
-            </details>
-
-            <!-- Cầu nối 1-Click: Prompt 3 tiêu chí với Gemini / ChatGPT -->
-            <details id="rdAiAssistDetails" class="rd-engine-details">
-              <summary>
-                <span>📋 Prompt 3 tiêu chí Gemini / ChatGPT</span>
-                <span style="font-size:11px;color:var(--th-accent-hover);">Mở ▾</span>
-              </summary>
-              <div class="ringtone-body">
-                <div style="font-size:11.5px;color:var(--th-muted);line-height:1.45;">
-                  Bấm <b>Copy Prompt 3 tiêu chí</b> rồi dán sang Gemini/ChatGPT, sau đó copy câu trả lời dán vào ô dưới — web tự khớp từng câu &amp; từ vựng học thuật!
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn-mini btn-mini-primary" onclick="copyReadingIeltsPrompt('all')">📋 Copy Prompt + Cả bài</button>
-                  <button type="button" class="btn-mini btn-mini-soft" onclick="copyReadingIeltsPrompt('para')">📄 Copy Prompt + Đoạn này</button>
-                  <button type="button" id="btnRdPretranslateAll" class="btn-mini btn-mini-soft" onclick="pretranslateAllReadingSentences(true)">✨ Tự dịch cả bài</button>
-                </div>
-                <textarea
-                  id="rdAiPasteInput"
-                  style="min-height:105px;font-size:12.5px;line-height:1.48;font-family:'SF Mono','Consolas',monospace;"
-                  placeholder="Dán kết quả Gemini / ChatGPT trả về vào đây..."
-                ></textarea>
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                  <select id="rdAiPasteScope" style="width:auto;min-width:165px;font-size:12px;font-weight:700;">
-                    <option value="auto">✨ Tự nhận diện</option>
-                    <option value="all">📚 Áp dụng cả bài</option>
-                    <option value="para">📄 Chỉ Đoạn hiện tại</option>
-                  </select>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="button" class="btn-mini btn-mini-primary" onclick="applyPastedAiReadingResult()">📥 Áp dụng AI</button>
-                    <button type="button" class="btn-mini btn-mini-soft" onclick="document.getElementById('rdAiPasteInput').value='';">🧹 Xóa</button>
-                  </div>
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <!-- Lịch ôn Spaced Repetition 5 mốc gọn gàng bên dưới -->
           <div id="rdActiveSrPanel" class="sh-sr-panel" style="margin-top:0;">
             <div class="sh-sr-panel-head">
               <span id="rdActiveSrTitle" class="sh-sr-panel-title">🔁 Lịch ôn Spaced Repetition (0/5)</span>
@@ -33296,6 +33478,7 @@
     let currentActiveTabName = 'profile';
 
     function switchTab(tabName) {
+      hideNoticeBox();
       currentActiveTabName = tabName;
       closeBottomSheet();
       if (typeof closeReadingLookupUI === 'function') closeReadingLookupUI();
@@ -36036,9 +36219,28 @@
         .replace(/"/g, '&quot;')
         .replace(/\r?\n/g, ' ');
     }
+    let noticeAutoHideTimer = null;
+    function hideNoticeBox() {
+      const box = document.getElementById('noticeBox');
+      if (!box) return;
+      box.style.display = 'none';
+      if (noticeAutoHideTimer) { clearTimeout(noticeAutoHideTimer); noticeAutoHideTimer = null; }
+    }
     function showNotice(msg, type) {
       const box = document.getElementById('noticeBox');
-      box.textContent = msg; box.className = type; box.style.display = 'block';
+      if (!box) return;
+      box.innerHTML =
+        '<span class="notice-msg-text">' + escapeHtml(String(msg || '')) + '</span>' +
+        '<button type="button" class="notice-close-btn" title="Đóng thông báo" onclick="hideNoticeBox()">✕</button>';
+      box.className = type || 'goal';
+      box.style.display = 'flex';
+      if (noticeAutoHideTimer) clearTimeout(noticeAutoHideTimer);
+      if (type !== 'error') {
+        noticeAutoHideTimer = setTimeout(function() {
+          box.style.display = 'none';
+          noticeAutoHideTimer = null;
+        }, 5200);
+      }
     }
 
     // =========================================================================
@@ -36186,8 +36388,75 @@
       return dueTotal;
     }
 
+    let shadowingBarExpanded = false;
+    let shadowingDueStripOpen = false;
+    let shadowingActiveSubtab = 'player';
+    let shadowingLowerOpen = true;
+
+    function toggleShadowingBarExpanded() {
+      shadowingBarExpanded = !shadowingBarExpanded;
+      syncShadowingBarCollapseUI();
+    }
+
+    function setShadowingBarExpanded(expanded) {
+      shadowingBarExpanded = !!expanded;
+      syncShadowingBarCollapseUI();
+    }
+
+    function syncShadowingBarCollapseUI() {
+      const row = document.getElementById('shStripRow');
+      const btn = document.getElementById('shBarToggleBtn');
+      const cnt = document.getElementById('shListCountPill');
+      const cntTxt = cnt ? cnt.textContent : String(shadowingLessons.length);
+      if (row) row.classList.toggle('collapsed', !shadowingBarExpanded);
+      if (btn) {
+        btn.innerHTML = '📚 <span id="shListCountPill">' + escapeHtml(cntTxt) + '</span> ' + (shadowingBarExpanded ? '▴' : '▾');
+      }
+    }
+
+    function toggleShadowingDueStrip() {
+      const todayIso = getLocalTodayIso();
+      const hasDue = shadowingLessons.some(function(it) { return getShadowingLessonSrStatus(it, todayIso).hasDue; });
+      if (!hasDue) {
+        showNotice('🎉 Hôm nay không có câu Shadowing nào đến hạn ôn!', 'success');
+        return;
+      }
+      shadowingDueStripOpen = !shadowingDueStripOpen;
+      const box = document.getElementById('shSrDueBox');
+      if (box) box.classList.toggle('show', shadowingDueStripOpen);
+    }
+
+    function switchShadowingSubtab(tabName) {
+      shadowingActiveSubtab = (tabName === 'mis' || tabName === 'sr') ? tabName : 'player';
+      shadowingLowerOpen = true;
+      const body = document.getElementById('shLowerBody');
+      const tgl = document.getElementById('shLowerToggleBtn');
+      if (body) body.style.display = 'block';
+      if (tgl) tgl.textContent = 'Thu gọn ▴';
+      const tabs = [
+        { k: 'player', btn: 'shSubBtnPlayer', pnl: 'shSubPanelPlayer' },
+        { k: 'mis', btn: 'shSubBtnMis', pnl: 'shSubPanelMis' },
+        { k: 'sr', btn: 'shSubBtnSr', pnl: 'shSubPanelSr' }
+      ];
+      tabs.forEach(function(t) {
+        const b = document.getElementById(t.btn);
+        const p = document.getElementById(t.pnl);
+        if (b) b.classList.toggle('active', t.k === shadowingActiveSubtab);
+        if (p) p.classList.toggle('active', t.k === shadowingActiveSubtab);
+      });
+    }
+
+    function toggleShadowingLowerOpen() {
+      shadowingLowerOpen = !shadowingLowerOpen;
+      const body = document.getElementById('shLowerBody');
+      const tgl = document.getElementById('shLowerToggleBtn');
+      if (body) body.style.display = shadowingLowerOpen ? 'block' : 'none';
+      if (tgl) tgl.textContent = shadowingLowerOpen ? 'Thu gọn ▴' : 'Mở rộng ▾';
+    }
+
     function renderShadowingSrDueBanner() {
       const box = document.getElementById('shSrDueBox');
+      const dueBtn = document.getElementById('shDuePillBtn');
       const titleEl = document.getElementById('shSrDueTitle');
       const pillEl = document.getElementById('shSrDueCountPill');
       const listEl = document.getElementById('shSrDueList');
@@ -36197,12 +36466,9 @@
       const dueEntries = [];
       shadowingLessons.forEach(function(item) {
         const st = getShadowingLessonSrStatus(item, todayIso);
-        if (st.hasDue) {
-          dueEntries.push({ item: item, st: st });
-        }
+        if (st.hasDue) dueEntries.push({ item: item, st: st });
       });
 
-      // Ưu tiên bài quá hạn lâu nhất lên đầu, sau đó tới bài đến hạn hôm nay
       dueEntries.sort(function(a, b) {
         if (b.st.overdueDays !== a.st.overdueDays) return b.st.overdueDays - a.st.overdueDays;
         return String(a.item.dateIso || '').localeCompare(String(b.item.dateIso || ''));
@@ -36210,46 +36476,42 @@
 
       updateShadowingSrBadge();
 
+      if (dueBtn) dueBtn.classList.toggle('has-due', dueEntries.length > 0);
       if (dueEntries.length === 0) {
-        box.classList.add('all-clear');
-        if (titleEl) titleEl.textContent = '🎉 Không có câu Shadowing nào đến hạn hôm nay!';
-        if (pillEl) pillEl.textContent = '0 bài';
+        shadowingDueStripOpen = false;
+        box.classList.remove('show');
+        if (titleEl) titleEl.textContent = '✅ Ôn lại:';
+        if (pillEl) pillEl.textContent = '0';
         listEl.innerHTML = '';
         return;
       }
 
-      box.classList.remove('all-clear');
-      if (titleEl) titleEl.textContent = '🔔 Cần ôn Shadowing hôm nay (SR)';
+      if (titleEl) titleEl.textContent = '🔔 Cần ôn:';
       if (pillEl) pillEl.textContent = dueEntries.length + ' bài';
+      box.classList.toggle('show', shadowingDueStripOpen);
 
-      let htmlOut = '';
+      let htmlOut = '<span>🔔 Hôm nay cần ôn:</span>';
       dueEntries.forEach(function(entry) {
         const it = entry.item;
         const st = entry.st;
-        const isTodayOnly = st.overdueDays === 0;
-        const qText = htmlToPlainText(it.questionHtml) || '(Bài Speaking chưa có câu hỏi)';
-        const dueLabel = isTodayOnly
-          ? ('Lần ' + (st.nextDueIdx + 1) + ' • Hôm nay (' + formatShortDDMM(st.nextDueDate) + ')')
-          : ('Lần ' + (st.nextDueIdx + 1) + ' • Quá hạn ' + st.overdueDays + ' ngày (' + formatShortDDMM(st.nextDueDate) + ')');
-
+        const qText = htmlToPlainText(it.questionHtml) || '(Chưa có câu hỏi)';
+        const shortQ = (it.part ? '[' + it.part + '] ' : '') + (qText.length > 34 ? (qText.slice(0, 34) + '…') : qText);
         htmlOut +=
-          '<div class="sh-sr-due-row' + (isTodayOnly ? ' due-today' : '') + '" onclick="openShadowingDueLesson(\'' + escapeJs(it.id) + '\')">' +
-            '<div class="sh-sr-due-row-info">' +
-              '<span class="sh-sr-due-row-q">' + escapeHtml((it.part ? '[' + it.part + '] ' : '') + qText) + '</span>' +
-              '<span class="sh-sr-due-row-sub">' + escapeHtml(dueLabel) + '</span>' +
-            '</div>' +
-            '<button type="button" class="btn-sr-quick-done" style="padding:4px 8px;font-size:10.5px;" onclick="event.stopPropagation(); toggleShadowingSrStep(\'' + escapeJs(it.id) + '\', ' + st.nextDueIdx + ')">✓ Xong</button>' +
-          '</div>';
+          '<span class="wr-due-chip" onclick="openShadowingDueLesson(\'' + escapeJs(it.id) + '\')">' +
+            '<span>' + escapeHtml(shortQ) + ' (L' + (st.nextDueIdx + 1) + ')</span>' +
+            '<button type="button" class="btn-sr-quick-done" style="padding:2px 6px;font-size:10px;border-radius:999px;" onclick="event.stopPropagation(); toggleShadowingSrStep(\'' + escapeJs(it.id) + '\', ' + st.nextDueIdx + ')">✓</button>' +
+          '</span>';
       });
       listEl.innerHTML = htmlOut;
     }
 
     function openShadowingDueLesson(lessonId) {
       selectShadowingLesson(lessonId, false);
-      const panel = document.getElementById('shActiveSrPanel');
-      if (panel && panel.scrollIntoView) {
-        try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
-      }
+      shadowingDueStripOpen = false;
+      shadowingBarExpanded = false;
+      const box = document.getElementById('shSrDueBox');
+      if (box) box.classList.remove('show');
+      syncShadowingBarCollapseUI();
     }
 
     function renderActiveShadowingSrPanel() {
@@ -36741,7 +37003,10 @@
       renderActiveShadowingSrPanel();
       renderShadowingInteractiveScript();
       renderShadowingMisWords();
-      if (!skipSidebarRender) renderShadowingSidebar();
+      if (!skipSidebarRender) {
+        shadowingBarExpanded = false;
+        renderShadowingSidebar();
+      }
     }
 
     function deleteCurrentShadowingLesson() {
@@ -36894,7 +37159,7 @@
       });
 
       if (countEl) countEl.textContent = String(filtered.length);
-      syncReadingBarCollapseUI();
+      syncShadowingBarCollapseUI();
 
       if (filtered.length === 0) {
         const emptyText = qSearch
@@ -36907,15 +37172,7 @@
       }
 
       let htmlOut = '';
-      let lastDateHeader = '';
       filtered.forEach(function(item) {
-        if ((shadowingListMode === 'all' || qSearch) && item.dateIso !== lastDateHeader) {
-          lastDateHeader = item.dateIso;
-          const lbl = (item.dateIso === todayIso)
-            ? ('📅 Hôm nay (' + formatFullDDMMYYYY(item.dateIso) + ')')
-            : ('📅 ' + formatVietnameseDateHeader(item.dateIso) + ' (' + formatFullDDMMYYYY(item.dateIso) + ')');
-          htmlOut += '<div class="sh-date-group-lbl">' + escapeHtml(lbl) + '</div>';
-        }
 
         const qPlain = htmlToPlainText(item.questionHtml) || '(Chưa nhập câu hỏi)';
         const misCnt = Array.isArray(item.misWords) ? item.misWords.length : 0;
@@ -37686,6 +37943,14 @@
       if (stopBtn) {
         stopBtn.style.display = shSpeechState.playing ? 'inline-block' : 'none';
       }
+      const topPlay = document.getElementById('btnShQuickPlayTop');
+      if (topPlay) {
+        if (shSpeechState.playing && shSpeechState.mode === 'full') {
+          topPlay.textContent = shSpeechState.paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
+        } else {
+          topPlay.textContent = '▶ Nghe bài';
+        }
+      }
     }
 
 
@@ -37703,7 +37968,7 @@
     let activeReadingId = null;
     let readingListMode = 'date'; // 'date' | 'due' | 'all'
     let readingViewMode = 'practice'; // 'practice' | 'paragraph' | 'full'
-    let readingBilingualSource = 'web'; // 'web' | 'user'
+    let readingBilingualSource = 'pasted'; // 'web' | 'user'
     let readingPretranslateToken = 0;
     let readingAiPrefs = {
       provider: 'auto', // 'auto' | 'gemini' | 'groq' | 'openai' | 'free'
@@ -39064,12 +39329,28 @@
       return out;
     }
 
-    function parseRawReadingTextToParagraphs(rawText) {
-      const normalized = String(rawText || '').replace(/\r\n/g, '\n').trim();
-      if (!normalized) return [];
-      const rawParas = normalized.split(/\n+/).map(function(p) { return p.trim(); }).filter(Boolean);
+    function distributeViSentencesToEnCount(viSents, enCount) {
+      const out = new Array(enCount).fill('');
+      if (!viSents || viSents.length === 0 || enCount <= 0) return out;
+      if (viSents.length === enCount) return viSents.slice();
+      if (viSents.length < enCount) {
+        for (let i = 0; i < viSents.length; i++) out[i] = viSents[i];
+        return out;
+      }
+      for (let i = 0; i < enCount; i++) {
+        const start = Math.floor((i * viSents.length) / enCount);
+        const end = Math.floor(((i + 1) * viSents.length) / enCount);
+        out[i] = viSents.slice(start, Math.max(start + 1, end)).join(' ').trim();
+      }
+      return out;
+    }
+
+    function parseRawReadingTextToParagraphs(rawEnText, rawViText) {
+      const normEn = String(rawEnText || '').replace(/\r\n/g, '\n').trim();
+      if (!normEn) return [];
+      const enParasRaw = normEn.split(/\n+/).map(function(p) { return p.trim(); }).filter(Boolean);
       const paragraphs = [];
-      rawParas.forEach(function(pText) {
+      enParasRaw.forEach(function(pText) {
         const sents = splitReadingParagraphIntoSentences(pText);
         if (sents.length > 0) {
           paragraphs.push({
@@ -39080,13 +39361,56 @@
                 userVi: '',
                 checked: false,
                 phrases: [],
-                phrasesLoaded: false
+                phrasesLoaded: true
               };
             })
           });
         }
       });
+
+      const normVi = String(rawViText || '').replace(/\r\n/g, '\n').trim();
+      if (!normVi || paragraphs.length === 0) return paragraphs;
+
+      const viParasRaw = normVi.split(/\n+/).map(function(p) { return p.trim(); }).filter(Boolean);
+      if (viParasRaw.length === 1 && paragraphs.length > 1) {
+        const allViSents = splitReadingParagraphIntoSentences(viParasRaw[0]);
+        const flatEn = [];
+        paragraphs.forEach(function(p) {
+          p.sentences.forEach(function(s) { flatEn.push(s); });
+        });
+        const mapped = distributeViSentencesToEnCount(allViSents, flatEn.length);
+        for (let i = 0; i < flatEn.length; i++) {
+          flatEn[i].vi = mapped[i] || '';
+          if (flatEn[i].vi) flatEn[i].transSource = 'pasted';
+        }
+      } else {
+        for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
+          let viBlock = '';
+          if (pIdx < viParasRaw.length) {
+            if (pIdx === paragraphs.length - 1 && viParasRaw.length > paragraphs.length) {
+              viBlock = viParasRaw.slice(pIdx).join(' ');
+            } else {
+              viBlock = viParasRaw[pIdx];
+            }
+          }
+          if (!viBlock) continue;
+          const viSents = splitReadingParagraphIntoSentences(viBlock);
+          const targetSents = paragraphs[pIdx].sentences;
+          const mapped = distributeViSentencesToEnCount(viSents, targetSents.length);
+          for (let sIdx = 0; sIdx < targetSents.length; sIdx++) {
+            targetSents[sIdx].vi = mapped[sIdx] || '';
+            if (targetSents[sIdx].vi) targetSents[sIdx].transSource = 'pasted';
+          }
+        }
+      }
       return paragraphs;
+    }
+
+    function buildRawViFromParagraphs(art) {
+      if (!art || !Array.isArray(art.paragraphs)) return '';
+      return art.paragraphs.map(function(p) {
+        return (p.sentences || []).map(function(s) { return String(s.vi || '').trim(); }).filter(Boolean).join(' ');
+      }).filter(Boolean).join('\n\n');
     }
 
 
@@ -39464,6 +39788,11 @@
         title: 'Mẫu Reading: Urban Farming (Nông nghiệp đô thị)',
         dateIso: dateIso,
         rawText: sampleRaw,
+        rawViText:
+          'Nông nghiệp đô thị đã đạt được đà phát triển đáng chú ý trong những thập kỷ gần đây khi các thành phố tìm kiếm những cách thức bền vững để nuôi sống dân số ngày càng tăng. ' +
+          'Bằng cách chuyển đổi những mái nhà chưa sử dụng thành không gian xanh hiệu quả, các cộng đồng có thể cắt giảm quãng đường vận chuyển thực phẩm và giảm lượng khí thải carbon.\n\n' +
+          'Tuy nhiên, các chuyên gia chỉ ra rằng chi phí khởi nghiệp cao vẫn cản trở việc áp dụng quy mô lớn ở nhiều khu vực đông dân cư. ' +
+          'Để đạt được sự cân bằng giữa tăng trưởng kinh tế và bảo vệ môi trường, chính phủ phải cung cấp các ưu đãi tài chính nhằm thúc đẩy các sáng kiến địa phương.',
         paragraphs: [
           {
             sentences: [
@@ -39619,6 +39948,7 @@
         title: '',
         dateIso: dateIso,
         rawText: '',
+        rawViText: '',
         paragraphs: [],
         curParaIdx: 0,
         curSentIdx: 0,
@@ -39635,7 +39965,7 @@
       const det = document.getElementById('rdPasteDetails');
       if (det) det.open = true;
       if (!silent) {
-        showNotice('✨ Đã tạo bài Reading mới — đặt tên và paste đoạn Reading vào nhé!', 'goal');
+        showNotice('✨ Đã tạo bài mới — dán bài đọc tiếng Anh & bản dịch tiếng Việt của bạn vào 2 ô nhé!', 'goal');
         setTimeout(function() {
           const tInp = document.getElementById('rdTitleInput');
           if (tInp) tInp.focus();
@@ -39651,11 +39981,13 @@
       const tInp = document.getElementById('rdTitleInput');
       const dInp = document.getElementById('rdItemDateInput');
       const rawTa = document.getElementById('rdRawInput');
+      const rawViTa = document.getElementById('rdRawViInput');
       const det = document.getElementById('rdPasteDetails');
 
       if (tInp) tInp.value = art.title || '';
       if (dInp) dInp.value = art.dateIso || getLocalTodayIso();
       if (rawTa) rawTa.value = art.rawText || '';
+      if (rawViTa) rawViTa.value = (art.rawViText !== undefined) ? art.rawViText : buildRawViFromParagraphs(art);
 
       const hasSents = getReadingArticleProgress(art).total > 0;
       if (det) det.open = !hasSents;
@@ -39715,16 +40047,18 @@
 
     function buildReadingFromPaste() {
       const rawTa = document.getElementById('rdRawInput');
+      const rawViTa = document.getElementById('rdRawViInput');
       const rawText = (rawTa && rawTa.value || '').trim();
+      const rawViText = (rawViTa && rawViTa.value || '').trim();
       if (!rawText) {
-        showNotice('Bạn hãy paste đoạn hoặc bài Reading tiếng Anh vào ô trước nhé!', 'warning');
+        showNotice('Bạn hãy dán bài đọc tiếng Anh vào ô bên trái trước nhé!', 'warning');
         if (rawTa) rawTa.focus();
         return;
       }
 
-      const paras = parseRawReadingTextToParagraphs(rawText);
+      const paras = parseRawReadingTextToParagraphs(rawText, rawViText);
       if (paras.length === 0) {
-        showNotice('Không tách được câu nào từ văn bản vừa dán. Hãy kiểm tra lại nhé!', 'warning');
+        showNotice('Không tách được câu nào từ bài đọc vừa dán. Hãy kiểm tra lại nhé!', 'warning');
         return;
       }
 
@@ -39739,6 +40073,7 @@
           title: '',
           dateIso: (dInp && dInp.value) || (dp && dp.value) || getLocalTodayIso(),
           rawText: rawText,
+          rawViText: rawViText,
           paragraphs: [],
           curParaIdx: 0,
           curSentIdx: 0,
@@ -39749,9 +40084,26 @@
         activeReadingId = art.id;
       }
 
-      if (art.paragraphs && art.paragraphs.length > 0 && art.rawText && art.rawText.trim() !== rawText) {
+      const sameEn = !!(art.paragraphs && art.paragraphs.length > 0 && art.rawText && art.rawText.trim() === rawText);
+      if (art.paragraphs && art.paragraphs.length > 0 && art.rawText && !sameEn) {
         if (!confirm('Thay nội dung bài Reading đang mở bằng đoạn mới vừa dán? (Nếu muốn giữ bài cũ, hãy bấm "＋ Bài mới" trước)')) {
           return;
+        }
+      }
+
+      if (sameEn && art.paragraphs.length === paras.length) {
+        for (let pi = 0; pi < paras.length; pi++) {
+          const oldSents = art.paragraphs[pi].sentences || [];
+          const newSents = paras[pi].sentences || [];
+          if (oldSents.length === newSents.length) {
+            for (let si = 0; si < newSents.length; si++) {
+              newSents[si].userVi = oldSents[si].userVi || '';
+              newSents[si].lastSubmittedVi = oldSents[si].lastSubmittedVi;
+              newSents[si].checked = !!oldSents[si].checked;
+              newSents[si].phrases = Array.isArray(oldSents[si].phrases) ? oldSents[si].phrases : [];
+              newSents[si].phrasesLoaded = true;
+            }
+          }
         }
       }
 
@@ -39765,9 +40117,12 @@
       art.title = titleVal;
       art.dateIso = (dInp && dInp.value) || art.dateIso || getLocalTodayIso();
       art.rawText = rawText;
+      art.rawViText = rawViText;
       art.paragraphs = paras;
-      art.curParaIdx = 0;
-      art.curSentIdx = 0;
+      if (!sameEn) {
+        art.curParaIdx = 0;
+        art.curSentIdx = 0;
+      }
       ensureReadingArticleSr(art);
       art.updatedAt = Date.now();
       saveReadingArticles();
@@ -39775,16 +40130,19 @@
       const det = document.getElementById('rdPasteDetails');
       if (det) det.open = false;
 
+      readingBilingualSource = rawViText ? 'pasted' : 'user';
       readingViewMode = 'practice';
       renderActiveReadingSrPanel();
       renderReadingSidebar();
       renderReadingActiveView();
 
       const prog = getReadingArticleProgress(art);
-      showNotice('✨ Đã tách ' + prog.paraCount + ' đoạn (' + prog.total + ' câu) & đang tự động dịch sang Tiếng Việt ở nền!', 'success');
-
-      // Tự động dịch trước toàn bộ bài ở nền để khi Enter hiện kết quả tức thì
-      pretranslateAllReadingSentences(false);
+      showNotice(
+        rawViText
+          ? ('✨ Đã tạo bài gồm ' + prog.paraCount + ' đoạn (' + prog.total + ' câu) kèm bản dịch tiếng Việt của bạn!')
+          : ('✨ Đã tạo bài gồm ' + prog.paraCount + ' đoạn (' + prog.total + ' câu) — bắt đầu tập dịch thôi!'),
+        'success'
+      );
 
       setTimeout(function() {
         const uInp = document.getElementById('rdUserTransInput');
@@ -40133,161 +40491,17 @@
       return found.slice(0, 6);
     }
 
-    async function ensureReadingSentenceDataLoaded(art, pIdx, sIdx, forceRefreshTrans) {
-      if (!art || !art.paragraphs[pIdx] || !art.paragraphs[pIdx].sentences[sIdx]) return;
-      const sent = art.paragraphs[pIdx].sentences[sIdx];
-      let changed = false;
+    async function ensureReadingSentenceDataLoaded(art, pIdx, sIdx, forceRefreshTrans) { return; }
 
-      const aiCfg = getEffectiveReadingAiConfig();
-      const needsAi = aiCfg && (forceRefreshTrans || !String(sent.vi || '').trim() || !sent.phrasesLoaded || (sent.transSource !== 'ai' && sent.transSource !== 'pasted' && sent.transSource !== 'manual'));
-      if (needsAi) {
-        try {
-          const ok = await translateReadingParagraphWithAi(art, pIdx, !!forceRefreshTrans);
-          if (ok && String(sent.vi || '').trim()) {
-            return;
-          }
-        } catch (e) {}
-      }
+    async function pretranslateAllReadingSentences(showToast, forceAiOverwrite) { return; }
 
-      if (forceRefreshTrans || !String(sent.vi || '').trim()) {
-        const translated = await translateTextToVietnameseApi(sent.en);
-        if (translated) {
-          sent.vi = polishAcademicVietnamese(translated, sent.en);
-          sent.transSource = 'auto';
-          changed = true;
-        }
-      }
-
-      const needsV2PhraseUpgrade = (sent.transSource !== 'ai' && sent.transSource !== 'pasted' && (Number(sent.phrasesVer) || 0) < READING_PHRASE_ENGINE_VER);
-      if (forceRefreshTrans || needsV2PhraseUpgrade || !sent.phrasesLoaded || !Array.isArray(sent.phrases) || sent.phrases.length === 0) {
-        const cands = extractCandidatePhrasesFromSentence(sent.en);
-        const needVi = cands.filter(function(c) { return !c.vi; });
-        if (needVi.length > 0) {
-          try {
-            const vis = await translateBatchToVietnamese(needVi.map(function(x) { return x.en; }));
-            needVi.forEach(function(item, idx) {
-              if (vis[idx]) item.vi = String(vis[idx]).trim();
-            });
-          } catch (e) {}
-        }
-        sent.phrases = cands;
-        sent.phrasesLoaded = true;
-        sent.phrasesVer = READING_PHRASE_ENGINE_VER;
-        changed = true;
-      }
-
-      if (changed) {
-        art.updatedAt = Date.now();
-        saveReadingArticles();
-      }
-    }
-
-    async function pretranslateAllReadingSentences(showToast, forceAiOverwrite) {
-      const art = getActiveReadingArticle();
-      if (!art || !art.paragraphs || art.paragraphs.length === 0) return;
-      const myToken = ++readingPretranslateToken;
-      const btn = document.getElementById('btnRdPretranslateAll');
-      const aiCfg = getEffectiveReadingAiConfig();
-
-      if (btn && showToast) {
-        btn.disabled = true;
-        btn.textContent = aiCfg ? ('⏳ ' + aiCfg.label + ' đang dịch...') : '⏳ Đang dịch...';
-      }
-
-      if (aiCfg) {
-        let translatedParas = 0;
-        let failedAi = false;
-        for (let pIdx = 0; pIdx < art.paragraphs.length; pIdx++) {
-          if (readingPretranslateToken !== myToken) break;
-          const para = art.paragraphs[pIdx];
-          const needPara = forceAiOverwrite || para.sentences.some(function(s) {
-            return !String(s.vi || '').trim() || !s.phrasesLoaded || (s.transSource !== 'ai' && s.transSource !== 'pasted' && s.transSource !== 'manual');
-          });
-          if (!needPara) continue;
-          if (btn && showToast) {
-            btn.textContent = '⏳ AI dịch Đoạn ' + (pIdx + 1) + '/' + art.paragraphs.length + '...';
-          }
-          try {
-            const ok = await translateReadingParagraphWithAi(art, pIdx, !!forceAiOverwrite);
-            if (ok) {
-              translatedParas++;
-              if (activeReadingId === art.id) renderReadingActiveView();
-            }
-          } catch (err) {
-            failedAi = true;
-            if (showToast) {
-              showNotice('⚠️ ' + aiCfg.label + ' gặp lỗi ở Đoạn ' + (pIdx + 1) + ' (' + (err.message || 'giới hạn tốc độ') + '). Đang tự bổ sung bằng dịch tự động...', 'warning');
-            }
-            break;
-          }
-        }
-
-        if (!failedAi && readingPretranslateToken === myToken) {
-          if (btn) { btn.disabled = false; btn.textContent = '✨ Dịch chuẩn IELTS cả bài'; }
-          if (activeReadingId === art.id) renderReadingActiveView();
-          if (showToast) {
-            showNotice(
-              translatedParas > 0
-                ? ('✨ ' + aiCfg.label + ' đã dịch sát nghĩa & trích từ học thuật theo ngữ cảnh cho ' + translatedParas + ' đoạn văn (chuẩn 3 tiêu chí)!')
-                : '✅ Toàn bộ bài Reading này đã có bản dịch chuẩn IELTS 3 tiêu chí rồi!',
-              'success'
-            );
-          }
-          return;
-        }
-      }
-
-      const missing = [];
-      art.paragraphs.forEach(function(p) {
-        p.sentences.forEach(function(s) {
-          if (!String(s.vi || '').trim()) missing.push(s);
-        });
-      });
-
-      if (missing.length === 0) {
-        if (btn) { btn.disabled = false; btn.textContent = '✨ Dịch chuẩn IELTS cả bài'; }
-        if (showToast) {
-          showNotice('✅ Toàn bộ các câu đã có bản dịch! Mẹo: Dán Gemini Key miễn phí hoặc dùng "📋 Copy Prompt 3 tiêu chí" để nâng cấp lên bản dịch AI học thuật chuẩn 9.0.', 'success');
-        }
-        return;
-      }
-
-      const CHUNK = 6;
-      for (let i = 0; i < missing.length; i += CHUNK) {
-        if (readingPretranslateToken !== myToken) break;
-        const batch = missing.slice(i, i + CHUNK);
-        try {
-          const res = await translateBatchToVietnamese(batch.map(function(s) { return s.en; }));
-          batch.forEach(function(s, idx) {
-            if (res[idx] && !String(s.vi || '').trim()) {
-              s.vi = polishAcademicVietnamese(res[idx], s.en);
-              s.transSource = 'auto';
-            }
-          });
-          saveReadingArticles();
-          if (activeReadingId === art.id && readingViewMode !== 'practice') {
-            renderReadingActiveView();
-          }
-        } catch (e) {}
-      }
-
-      if (btn) { btn.disabled = false; btn.textContent = '✨ Dịch chuẩn IELTS cả bài'; }
-      if (activeReadingId === art.id) renderReadingActiveView();
-      if (showToast && readingPretranslateToken === myToken) {
-        showNotice('✅ Đã dịch xong ' + missing.length + ' câu sang Tiếng Việt!', 'success');
-      }
-    }
-
-    // =========================================================================
-    // RENDER & TƯƠNG TÁC CHÍNH (2 Ô TẬP DỊCH, FULL ĐOẠN, FULL BÀI)
-    // =========================================================================
     function switchReadingView(viewName) {
       readingViewMode = (viewName === 'paragraph' || viewName === 'full') ? viewName : 'practice';
       renderReadingActiveView();
     }
 
     function setReadingBilingualSource(src) {
-      readingBilingualSource = (src === 'user') ? 'user' : 'web';
+      readingBilingualSource = (src === 'user') ? 'user' : 'pasted';
       renderReadingActiveView();
     }
 
@@ -40564,13 +40778,6 @@
       const submitBtn = document.getElementById('btnRdSubmitSent');
 
       if (sent.checked) {
-        if (sent.transSource !== 'ai' && sent.transSource !== 'pasted' && (Number(sent.phrasesVer) || 0) < READING_PHRASE_ENGINE_VER) {
-          ensureReadingSentenceDataLoaded(art, pIdx, sIdx, false).then(function() {
-            if (activeReadingId === art.id && art.curParaIdx === pIdx && art.curSentIdx === sIdx && readingViewMode === 'practice') {
-              renderReadingPracticeStage(art);
-            }
-          });
-        }
         if (revealBox) revealBox.classList.add('show');
         if (submitBtn) submitBtn.innerHTML = '✓ Cập nhật bài dịch';
         if (nextActionBtn) {
@@ -40588,7 +40795,7 @@
         renderReadingRevealContents(art, pIdx, sIdx);
       } else {
         if (revealBox) revealBox.classList.remove('show');
-        if (submitBtn) submitBtn.innerHTML = '✓ Xem bản dịch &amp; Từ hay<kbd class="fc-kbd">Enter</kbd>';
+        if (submitBtn) submitBtn.innerHTML = '✓ Đối chiếu bản dịch<kbd class="fc-kbd">Enter</kbd>';
         if (nextActionBtn) nextActionBtn.style.display = 'none';
       }
     }
@@ -40597,22 +40804,14 @@
       const sent = art.paragraphs[pIdx].sentences[sIdx];
       const refBody = document.getElementById('rdRefTransBody');
       if (refBody) {
-        refBody.textContent = sent.vi ? sent.vi : '⏳ Đang dịch chuẩn IELTS Reading sang tiếng Việt...';
-      }
-      const badge = document.getElementById('rdTransSourceBadge');
-      if (badge) {
-        if (sent.transSource === 'ai') {
-          badge.className = 'rd-source-badge ai-src';
-          badge.textContent = '✨ ' + (sent.transModel || 'AI') + ' • Chuẩn 3 tiêu chí';
-        } else if (sent.transSource === 'pasted') {
-          badge.className = 'rd-source-badge ai-src';
-          badge.textContent = '📋 Bản AI 3 tiêu chí đã dán';
-        } else if (sent.transSource === 'manual') {
-          badge.className = 'rd-source-badge';
-          badge.textContent = '✏️ Đã chỉnh sửa';
+        if (sent.vi && String(sent.vi).trim()) {
+          refBody.textContent = sent.vi;
+          refBody.style.opacity = '1';
+          refBody.style.fontStyle = 'normal';
         } else {
-          badge.className = 'rd-source-badge auto-src';
-          badge.textContent = '🌐 Dịch tự động';
+          refBody.textContent = 'Chưa có bản dịch tiếng Việt cho câu này — bạn có thể bấm "✏️ Sửa câu này" hoặc "📋 Dán / Sửa bài" để dán bản dịch vào.';
+          refBody.style.opacity = '0.72';
+          refBody.style.fontStyle = 'italic';
         }
       }
       renderReadingPhrasesListHtml('rdSentencePhrasesGrid', sent.phrases || [], pIdx, sIdx, true);
@@ -40622,7 +40821,7 @@
       const grid = document.getElementById(containerId);
       if (!grid) return;
       if (!phrasesArr || phrasesArr.length === 0) {
-        grid.innerHTML = '<div style="font-size:12px;color:var(--th-muted);font-style:italic;grid-column:1/-1;">⏳ Đang trích xuất từ / cụm từ hay...</div>';
+        grid.innerHTML = '<div style="font-size:11.5px;color:var(--th-muted);font-style:italic;grid-column:1/-1;">Chưa có cụm từ ghi chú cho câu này — bạn có thể bôi đen từ ở câu gốc để tra hoặc thêm nhanh bên dưới.</div>';
         return;
       }
       let out = '';
@@ -40795,11 +40994,6 @@
         scrollToReadingRefTranslation();
       }, 50);
 
-      // Đảm bảo có bản dịch web + cụm từ hay (tải live nếu nền chưa kịp xong)
-      await ensureReadingSentenceDataLoaded(art, pIdx, sIdx, false);
-      if (activeReadingId === art.id && art.curParaIdx === pIdx && art.curSentIdx === sIdx && readingViewMode === 'practice') {
-        renderReadingPracticeStage(art);
-      }
     }
 
     function advanceAfterReadingReveal() {
@@ -40832,7 +41026,6 @@
           scrollReadingElementIntoView(document.getElementById('rdFullArticleView'));
         }, 50);
         showNotice('🏆 Tuyệt vời! Bạn đã hoàn thành dịch toàn bộ bài Reading "' + (art.title || '') + '"' + srAutoMsg, 'success');
-        pretranslateAllReadingSentences(false);
         return;
       }
 
@@ -40885,10 +41078,13 @@
       const art = getActiveReadingArticle();
       if (!art) return;
       const sent = art.paragraphs[art.curParaIdx].sentences[art.curSentIdx];
-      const edited = prompt('Chỉnh sửa bản dịch tiếng Việt tham khảo cho câu này:', sent.vi || '');
+      const edited = prompt('Chỉnh sửa bản dịch tiếng Việt của bạn cho câu này:', sent.vi || '');
       if (edited === null) return;
       sent.vi = edited.trim();
-      sent.transSource = 'manual';
+      sent.transSource = 'pasted';
+      art.rawViText = buildRawViFromParagraphs(art);
+      const rawViTa = document.getElementById('rdRawViInput');
+      if (rawViTa) rawViTa.value = art.rawViText;
       art.updatedAt = Date.now();
       saveReadingArticles();
       renderReadingPracticeStage(art);
@@ -40919,7 +41115,7 @@
       const sent = art.paragraphs[art.curParaIdx].sentences[art.curSentIdx];
       if (!Array.isArray(sent.phrases)) sent.phrases = [];
       if (!viVal) {
-        viVal = (await translateTextToVietnameseApi(enVal)) || '(chưa có nghĩa)';
+        viVal = '(chưa ghi nghĩa)';
       }
       sent.phrases.push({ en: enVal, vi: viVal });
       sent.phrasesLoaded = true;
@@ -41133,17 +41329,20 @@
           : ('▶ Dịch tiếp Đoạn ' + (pIdx + 2) + ' →<kbd class="fc-kbd">Enter</kbd>');
       }
 
-      document.getElementById('rdParaSrcWebBtn').classList.toggle('active', readingBilingualSource === 'web');
-      document.getElementById('rdParaSrcUserBtn').classList.toggle('active', readingBilingualSource === 'user');
+      const showUserTyped = (readingBilingualSource === 'user');
+      const pWebBtn = document.getElementById('rdParaSrcWebBtn');
+      const pUsrBtn = document.getElementById('rdParaSrcUserBtn');
+      if (pWebBtn) pWebBtn.classList.toggle('active', !showUserTyped);
+      if (pUsrBtn) pUsrBtn.classList.toggle('active', showUserTyped);
 
       let enHtml = '';
       let viHtml = '';
       para.sentences.forEach(function(s, sIdx) {
         const pid = 'p' + pIdx + '_s' + sIdx;
         enHtml += '<span class="rd-sent-hl" data-rd-pair="' + pid + '" onclick="highlightReadingBilingualPair(\'' + pid + '\')">' + escapeHtml(s.en) + '</span> ';
-        const viTxt = (readingBilingualSource === 'user')
-          ? (s.userVi || s.vi || '(Bạn chưa gõ bản dịch câu này)')
-          : (s.vi || '(Đang dịch...)');
+        const viTxt = showUserTyped
+          ? (s.userVi || '(Chưa gõ dịch câu này)')
+          : (s.vi || s.userVi || '(Chưa dán bản dịch câu này)');
         viHtml += '<span class="rd-sent-hl" data-rd-pair="' + pid + '" onclick="highlightReadingBilingualPair(\'' + pid + '\')">' + escapeHtml(viTxt) + '</span> ';
       });
 
@@ -41151,42 +41350,42 @@
       if (wrap) {
         wrap.innerHTML =
           '<div class="rd-bilingual-pane">' +
-            '<div class="rd-bilingual-pane-head">🇬🇧 FULL ĐOẠN ' + (pIdx + 1) + ' (TIẾNG ANH)</div>' +
+            '<div class="rd-bilingual-pane-head">🇬🇧 ĐOẠN ' + (pIdx + 1) + ' (TIẾNG ANH)</div>' +
             '<p class="rd-bilingual-para">' + enHtml + '</p>' +
           '</div>' +
           '<div class="rd-bilingual-pane vi-pane">' +
-            '<div class="rd-bilingual-pane-head">🇻🇳 BẢN DỊCH TIẾNG VIỆT — ĐOẠN ' + (pIdx + 1) + (readingBilingualSource === 'user' ? ' (CỦA BẠN)' : ' (CỦA WEB)') + '</div>' +
+            '<div class="rd-bilingual-pane-head">🇻🇳 BẢN DỊCH — ĐOẠN ' + (pIdx + 1) + (showUserTyped ? ' (TỰ GÕ)' : ' (ĐÃ DÁN)') + '</div>' +
             '<p class="rd-bilingual-para">' + viHtml + '</p>' +
           '</div>';
       }
 
       const pPhrases = collectReadingPhrases(art, pIdx);
+      const pvCard = document.getElementById('rdParaPhrasesCard');
+      if (pvCard) pvCard.style.display = pPhrases.length > 0 ? 'block' : 'none';
       const pvTitle = document.getElementById('rdParaVocabTitle');
-      if (pvTitle) pvTitle.textContent = '✨ Từ & cụm từ hay trong Đoạn ' + (pIdx + 1) + ' (' + pPhrases.length + ')';
-      renderReadingPhrasesListHtml('rdParaPhrasesGrid', pPhrases, pIdx, 0, false);
-
-      // Nếu đoạn còn câu chưa dịch từ web -> tự dịch bổ sung
-      if (para.sentences.some(function(s) { return !String(s.vi || '').trim(); })) {
-        pretranslateAllReadingSentences(false);
-      }
+      if (pvTitle) pvTitle.textContent = '📌 Từ & cụm từ đã ghi chú trong Đoạn ' + (pIdx + 1) + ' (' + pPhrases.length + ')';
+      if (pPhrases.length > 0) renderReadingPhrasesListHtml('rdParaPhrasesGrid', pPhrases, pIdx, 0, false);
     }
 
-    // CHẾ ĐỘ 3: FULL NGUYÊN BÀI READING (TIẾNG ANH + BẢN DỊCH TIẾNG VIỆT)
+    // CHẾ ĐỘ 3: FULL NGUYÊN BÀI READING SONG NGỮ
     function renderReadingFullArticleView(art) {
       const prog = getReadingArticleProgress(art);
       const tEl = document.getElementById('rdFullBannerTitle');
       const sEl = document.getElementById('rdFullBannerSub');
       if (tEl) {
         tEl.textContent = prog.isAllDone
-          ? ('🏆 Xuất sắc! Đã dịch xong toàn bộ bài "' + (art.title || 'Reading') + '"!')
-          : ('📚 Toàn bộ bài Reading "' + (art.title || '') + '" (' + prog.done + '/' + prog.total + ' câu đã tập dịch)');
+          ? ('🏆 Đã hoàn thành bài "' + (art.title || 'Reading') + '"!')
+          : ('📚 Toàn bộ bài "' + (art.title || '') + '" (' + prog.done + '/' + prog.total + ' câu)');
       }
       if (sEl) {
         sEl.textContent = 'Ngày học: ' + formatFullDDMMYYYY(art.dateIso) + ' • ' + prog.paraCount + ' đoạn văn • Chạm từng câu để đối chiếu song ngữ.';
       }
 
-      document.getElementById('rdFullSrcWebBtn').classList.toggle('active', readingBilingualSource === 'web');
-      document.getElementById('rdFullSrcUserBtn').classList.toggle('active', readingBilingualSource === 'user');
+      const showUserTyped = (readingBilingualSource === 'user');
+      const fWebBtn = document.getElementById('rdFullSrcWebBtn');
+      const fUsrBtn = document.getElementById('rdFullSrcUserBtn');
+      if (fWebBtn) fWebBtn.classList.toggle('active', !showUserTyped);
+      if (fUsrBtn) fUsrBtn.classList.toggle('active', showUserTyped);
 
       let enAllHtml = '';
       let viAllHtml = '';
@@ -41196,9 +41395,9 @@
         para.sentences.forEach(function(s, sIdx) {
           const pid = 'full_p' + pIdx + '_s' + sIdx;
           pEn += '<span class="rd-sent-hl" data-rd-pair="' + pid + '" onclick="highlightReadingBilingualPair(\'' + pid + '\')">' + escapeHtml(s.en) + '</span> ';
-          const viTxt = (readingBilingualSource === 'user')
-            ? (s.userVi || s.vi || '(Chưa dịch)')
-            : (s.vi || '(Đang dịch...)');
+          const viTxt = showUserTyped
+            ? (s.userVi || '(Chưa gõ)')
+            : (s.vi || s.userVi || '(Chưa dán)');
           pVi += '<span class="rd-sent-hl" data-rd-pair="' + pid + '" onclick="highlightReadingBilingualPair(\'' + pid + '\')">' + escapeHtml(viTxt) + '</span> ';
         });
         enAllHtml += '<p class="rd-bilingual-para">' + pEn + '</p>';
@@ -41213,21 +41412,19 @@
             enAllHtml +
           '</div>' +
           '<div class="rd-bilingual-pane vi-pane">' +
-            '<div class="rd-bilingual-pane-head">🇻🇳 FULL BẢN DỊCH TIẾNG VIỆT' + (readingBilingualSource === 'user' ? ' (CỦA BẠN)' : ' (CỦA WEB)') + '</div>' +
+            '<div class="rd-bilingual-pane-head">🇻🇳 FULL BẢN DỊCH TIẾNG VIỆT' + (showUserTyped ? ' (TỰ GÕ)' : ' (ĐÃ DÁN)') + '</div>' +
             viAllHtml +
           '</div>';
       }
 
       const allPhrases = collectReadingPhrases(art, -1);
+      const fvCard = document.getElementById('rdFullPhrasesCard');
+      if (fvCard) fvCard.style.display = allPhrases.length > 0 ? 'block' : 'none';
+      const saveAllBtn = document.getElementById('btnRdSaveAllPhrases');
+      if (saveAllBtn) saveAllBtn.style.display = allPhrases.length > 0 ? 'inline-flex' : 'none';
       const fvTitle = document.getElementById('rdFullVocabTitle');
-      if (fvTitle) fvTitle.textContent = '📚 Tổng hợp từ & cụm từ hay của cả bài (' + allPhrases.length + ')';
-      renderReadingPhrasesListHtml('rdFullPhrasesGrid', allPhrases, 0, 0, false);
-
-      // Nếu còn câu chưa có bản dịch web -> dịch tự động ngay
-      const anyMissing = art.paragraphs.some(function(p) {
-        return p.sentences.some(function(s) { return !String(s.vi || '').trim(); });
-      });
-      if (anyMissing) pretranslateAllReadingSentences(false);
+      if (fvTitle) fvTitle.textContent = '📚 Tổng hợp từ & cụm từ đã ghi chú (' + allPhrases.length + ')';
+      if (allPhrases.length > 0) renderReadingPhrasesListHtml('rdFullPhrasesGrid', allPhrases, 0, 0, false);
     }
 
 
@@ -41563,27 +41760,6 @@
       }
 
       let aiTipHtml = '';
-      if (state.aiUpgrading) {
-        aiTipHtml =
-          '<div class="rd-lk-ai-tip" style="border-color:var(--th-accent);background:#fff0f6;">' +
-            '<span>⚡ Hiện nghĩa tức thì — <b>' + escapeHtml(state.aiUpgrading) + '</b> đang phân tích sâu ngữ cảnh câu...</span>' +
-          '</div>';
-      } else if (d.aiFallbackNote) {
-        aiTipHtml =
-          '<div class="rd-lk-ai-tip">' +
-            '<span>⚠️ ' + escapeHtml(d.aiFallbackNote) + '</span>' +
-            '<button type="button" class="btn-link-tag" style="white-space:nowrap;font-size:11px;" onclick="retryCurrentReadingLookup(true)">🔄 Thử lại AI</button>' +
-          '</div>';
-      } else if (!isAi) {
-        aiTipHtml =
-          '<div class="rd-lk-ai-tip">' +
-            '<span>💡 Gắn <b>Gemini Key miễn phí</b> để AI tra siêu chuẩn theo ngữ cảnh câu!</span>' +
-            '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">' +
-              '<button type="button" class="btn-link-tag" style="white-space:nowrap;font-size:11px;" onclick="copyCurrentReadingLookupPrompt()">📋 Hỏi AI</button>' +
-              '<button type="button" class="btn-link-tag" style="white-space:nowrap;font-size:11px;" onclick="openReadingAiConfigFromLookup()">⚙️ Gắn Key</button>' +
-            '</div>' +
-          '</div>';
-      }
 
       pop.innerHTML =
         '<div class="rd-lk-head">' +
@@ -41997,11 +42173,11 @@
       const pop = document.getElementById('rdLookupPopover');
       if (!pop) return;
 
-      const cfg = getEffectiveReadingAiConfig();
+      const cfg = null;
       const cacheKey = [
         selInfo.term.toLowerCase(),
         selInfo.ctx.sentenceEn,
-        cfg ? cfg.provider : 'free'
+        'free'
       ].join('||');
 
       readingActiveLookup = {
