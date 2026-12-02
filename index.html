@@ -45973,5 +45973,2678 @@
 
     function hideNotice() { document.getElementById('noticeBox').style.display = 'none'; }
   </script>
+
+<!-- ============================================================
+     KEYBOARD-FIRST SUITE (NHIỆM VỤ 1 + 2 + 3 + 4 — TÍCH HỢP SẴN)
+     ============================================================ -->
+<script id="kbFirstEngineScript">
+(function () {
+  const KB_STYLE_ID = 'kbFirstEngineStyles';
+  const STORAGE_KEY = 'kb_first_enabled_v1';
+
+  const KB_CSS = `
+    .kb-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      margin-right: 6px;
+      border-radius: 6px;
+      background: rgba(32, 18, 36, 0.84);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+      vertical-align: middle;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+    .kb-num-badge.kb-badge-corner {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      margin-right: 0;
+      z-index: 5;
+    }
+    .kb-flash-pop {
+      transform: scale(0.95) !important;
+      box-shadow: 0 0 0 3px rgba(236, 64, 122, 0.52) !important;
+      filter: brightness(1.08) !important;
+      transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+    }
+    #kbHudPill {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 20, 38, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff6fa;
+      border: 1px solid rgba(244, 143, 177, 0.55);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      user-select: none;
+    }
+    #kbHudPill.show { display: inline-flex; }
+    #kbHudPill kbd {
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+  `;
+
+  function isEnabled() {
+    try { return localStorage.getItem(STORAGE_KEY) !== '0'; } catch (_) { return true; }
+  }
+  function setEnabled(val) {
+    try { localStorage.setItem(STORAGE_KEY, val ? '1' : '0'); } catch (_) {}
+  }
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      const t = (el.type || 'text').toLowerCase();
+      return !['button', 'submit', 'reset', 'checkbox', 'radio', 'range'].includes(t);
+    }
+    return false;
+  }
+
+  function installEngine(win, isFarmFrame) {
+    if (!win || !win.document || win.__kbFirstInstalled) return;
+    win.__kbFirstInstalled = true;
+    const doc = win.document;
+
+    if (!doc.getElementById(KB_STYLE_ID)) {
+      const st = doc.createElement('style');
+      st.id = KB_STYLE_ID;
+      st.textContent = KB_CSS;
+      (doc.head || doc.documentElement).appendChild(st);
+    }
+
+    let hud = doc.getElementById('kbHudPill');
+    if (!hud) {
+      hud = doc.createElement('div');
+      hud.id = 'kbHudPill';
+      hud.className = 'kb-ignore';
+      doc.body.appendChild(hud);
+    }
+
+    const IGNORE_SEL =
+      '.top-bar, .pomo-corner-widget, .parking-bubble-btn, .recall-toast, .uni-emoji-fab, #panelFarm2d, #vocabGamesArea, #kbHudPill, #kbCmdBackdrop, #kbGlobalHelpOverlay, #kbFarmHelpOverlay, #recallGateBackdrop, .kb-ignore';
+    const DISABLED_TXT_RE =
+      /^(thiếu đồ|thiếu nguyên liệu|không đủ|đã mua|đã sở hữu|đã mặc|đang mặc|đã xong|đã hoàn thành|hết hàng|chưa mở|đã khóa|khóa|bếp bận|🔥 bếp bận|locked|max|tối đa)$/i;
+    const CLOSE_TXT_RE = /^(×|✕|✖|x|đóng|hủy|huỷ|thoát|cancel|close)$/i;
+
+    let activeModal = null;
+    let activeScroller = null;
+    let activeWalkMode = false; // Interactive Bistro / Apartment walk stage (no drawer open)
+    let mappedButtons = [];
+    let isUpdating = false;
+    let scheduledTimer = null;
+
+    function isVisible(el) {
+      if (!el || !el.isConnected) return false;
+      const cs = win.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.2) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 12 && r.height > 12;
+    }
+
+    function isFarmQuizActive() {
+      if (!isFarmFrame) return false;
+      const mc = doc.getElementById('modalCard');
+      if (!mc || !isVisible(mc)) return false;
+      return Boolean(mc.querySelector('.quiz-deck-strip, .quiz-opt-btn, .quiz-options, .dictation-audio-bar, .quiz-edit-panel'));
+    }
+
+    function findActiveModal() {
+      // Trong Nông Trại 2D: nhận diện chính xác thứ tự lớp Drawer -> Modal
+      if (isFarmFrame) {
+        const mb = doc.getElementById('modalBackdrop');
+        if (!mb || !mb.classList.contains('open')) return null;
+        if (isFarmQuizActive()) return null; // Nhường toàn quyền cho Quiz (1-4, gõ chữ, Shift, M)
+
+        const bDrawer = doc.getElementById('bistroDrawerBackdrop');
+        if (bDrawer && isVisible(bDrawer)) {
+          const panel = bDrawer.querySelector('.bistro-drawer-panel');
+          if (panel && isVisible(panel)) return { el: panel, walkMode: false };
+        }
+        const aDrawer = doc.getElementById('aptDrawerBackdrop');
+        if (aDrawer && isVisible(aDrawer)) {
+          const panel = aDrawer.querySelector('.apt-drawer-panel');
+          if (panel && isVisible(panel)) return { el: panel, walkMode: false };
+        }
+
+        const mc = doc.getElementById('modalCard');
+        if (!mc || !isVisible(mc)) return null;
+        // Kiểm tra nếu đang ở chế độ đi lại tương tác trong Nhà hàng Bistro hoặc Khu Căn Hộ
+        const isWalkStage = Boolean(
+          (mc.querySelector('#bistroHallCanvas') && isVisible(mc.querySelector('#bistroHallCanvas'))) ||
+          (mc.querySelector('#apartmentCutawayCanvas') && isVisible(mc.querySelector('#apartmentCutawayCanvas')))
+        );
+        return { el: mc, walkMode: isWalkStage };
+      }
+
+      // Trang chính: tìm modal đang mở ở lớp trên cùng
+      const vw = win.innerWidth;
+      const vh = win.innerHeight;
+      const pool = new Set([
+        ...doc.querySelectorAll(
+          '[role="dialog"], .open, .show, [class*="modal"], [class*="Modal"], [class*="dialog"], [class*="Dialog"], [class*="overlay"], [class*="Overlay"], [class*="popup"], [class*="Popup"], [class*="sheet"], [class*="Sheet"]'
+        ),
+        ...doc.querySelectorAll('body > *')
+      ]);
+
+      const candidates = [];
+      for (const el of pool) {
+        if (!el || el === hud || el.matches(IGNORE_SEL) || el.closest(IGNORE_SEL)) continue;
+        const cs = win.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.15) continue;
+        if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+        const z = parseInt(cs.zIndex, 10);
+        if (isNaN(z) || z < 10) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 180 || r.height < 110) continue;
+        candidates.push({ el, z });
+      }
+      if (!candidates.length) return null;
+
+      candidates.sort((a, b) => b.z - a.z);
+      let top = candidates[0].el;
+
+      const tr = top.getBoundingClientRect();
+      if (tr.width >= vw * 0.9 && tr.height >= vh * 0.9) {
+        const inner = Array.from(top.children).find((ch) => {
+          if (!isVisible(ch)) return false;
+          const r = ch.getBoundingClientRect();
+          return r.width >= 180 && r.height >= 110;
+        });
+        if (inner) top = inner;
+      }
+      return { el: top, walkMode: false };
+    }
+
+    function findScroller(modalEl) {
+      if (!modalEl) return null;
+      const nodes = [modalEl, ...modalEl.querySelectorAll('*')];
+      let best = null;
+      let bestScore = 0;
+      for (const el of nodes) {
+        if (!isVisible(el)) continue;
+        const cs = win.getComputedStyle(el);
+        const oy = cs.overflowY;
+        const scrollable =
+          (oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&
+          el.scrollHeight > el.clientHeight + 8;
+        if (!scrollable) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 120 || r.height < 80) continue;
+        const score = r.width * r.height;
+        if (score > bestScore) {
+          bestScore = score;
+          best = el;
+        }
+      }
+      return best;
+    }
+
+    function isCloseButton(el) {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (CLOSE_TXT_RE.test(txt)) return true;
+      const meta = `${el.className || ''} ${el.id || ''} ${el.getAttribute('aria-label') || ''} ${el.title || ''}`;
+      const r = el.getBoundingClientRect();
+      if (/close|dismiss|shut/i.test(meta) && r.width <= 54 && r.height <= 54) return true;
+      return false;
+    }
+
+    function isActionableButton(el, clipRect) {
+      if (!isVisible(el)) return false;
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
+      if (el.classList.contains('disabled') || el.classList.contains('kb-ignore')) return false;
+      const cs = win.getComputedStyle(el);
+      if (cs.pointerEvents === 'none') return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 28 || r.height < 22) return false;
+      if (isCloseButton(el)) return false;
+      if (el.querySelector('.mcq-opt-key, .fc-kbd, .quiz-opt-key')) return false;
+
+      const cloneTxt = (el.innerText || el.textContent || '').replace(/^\s*\d\s*/, '').trim();
+      if (!cloneTxt || DISABLED_TXT_RE.test(cloneTxt)) return false;
+
+      const cy = (r.top + r.bottom) / 2;
+      const cx = (r.left + r.right) / 2;
+      const minY = Math.max(0, clipRect.top - 4);
+      const maxY = Math.min(win.innerHeight, clipRect.bottom + 4);
+      const minX = Math.max(0, clipRect.left - 4);
+      const maxX = Math.min(win.innerWidth, clipRect.right + 4);
+      return cy >= minY && cy <= maxY && cx >= minX && cx <= maxX;
+    }
+
+    function collectChoiceButtons(modalEl, scrollerEl, walkMode) {
+      const SEL =
+        'button, [role="button"], .ts-preset-card, .break-tag-btn, .subject-tag-btn, .retag-pill, .dict-quiz-opt';
+
+      if (walkMode) {
+        // Trong màn đi lại Bistro/Căn hộ: chỉ gắn số 1-9 cho các nút thanh công cụ mở bảng phụ (Nâng cấp, Nội thất, Cư dân...)
+        const hudBtns = Array.from(modalEl.querySelectorAll('.bistro-hud-btn, .apt-hud-btn')).filter((el) =>
+          isActionableButton(el, modalEl.getBoundingClientRect())
+        );
+        return hudBtns.slice(0, 10);
+      }
+
+      if (scrollerEl && scrollerEl !== modalEl) {
+        const sRect = scrollerEl.getBoundingClientRect();
+        const inside = Array.from(scrollerEl.querySelectorAll(SEL)).filter((el) =>
+          isActionableButton(el, sRect)
+        );
+        if (inside.length > 0) return inside.slice(0, 10);
+      }
+
+      const mRect = modalEl.getBoundingClientRect();
+      return Array.from(modalEl.querySelectorAll(SEL))
+        .filter((el) => isActionableButton(el, mRect))
+        .slice(0, 10);
+    }
+
+    function clearBadges() {
+      doc.querySelectorAll('.kb-num-badge').forEach((b) => b.remove());
+      mappedButtons = [];
+    }
+
+    function refresh(force) {
+      if (isUpdating) return;
+      if (!isEnabled()) {
+        clearBadges();
+        hud.classList.remove('show');
+        activeModal = null;
+        activeScroller = null;
+        activeWalkMode = false;
+        return;
+      }
+
+      const found = findActiveModal();
+      activeModal = found ? found.el : null;
+      activeWalkMode = found ? found.walkMode : false;
+      activeScroller = activeModal && !activeWalkMode ? findScroller(activeModal) : null;
+
+      if (!activeModal) {
+        if (mappedButtons.length) clearBadges();
+        hud.classList.remove('show');
+        return;
+      }
+
+      const nextBtns = collectChoiceButtons(activeModal, activeScroller, activeWalkMode);
+      const same =
+        !force &&
+        nextBtns.length === mappedButtons.length &&
+        nextBtns.every((b, i) => b === mappedButtons[i]);
+
+      const hints = [];
+      if (nextBtns.length > 0) {
+        const maxKey = nextBtns.length === 10 ? '1–9, 0' : nextBtns.length === 1 ? '1' : `1–${nextBtns.length}`;
+        hints.push(`<kbd>${maxKey}</kbd> ${activeWalkMode ? 'Mở mục nhanh' : 'Chọn nhanh'}`);
+      }
+      if (activeWalkMode) {
+        hints.push('<kbd>↑↓←→</kbd> Di chuyển • <kbd>Space</kbd>/<kbd>E</kbd> Tương tác');
+      } else if (activeScroller) {
+        hints.push('<kbd>↑</kbd><kbd>↓</kbd> Cuộn');
+      }
+      hints.push('<kbd>Esc</kbd> Đóng');
+      hud.innerHTML = '⌨️ ' + hints.join(' • ');
+      hud.classList.add('show');
+
+      if (same) return;
+
+      isUpdating = true;
+      try {
+        clearBadges();
+        mappedButtons = nextBtns;
+        nextBtns.forEach((btn, idx) => {
+          const keyLabel = idx === 9 ? '0' : String(idx + 1);
+          const badge = doc.createElement('span');
+          badge.className = 'kb-num-badge';
+          badge.textContent = keyLabel;
+
+          const r = btn.getBoundingClientRect();
+          const cs = win.getComputedStyle(btn);
+          if (r.height >= 64 && cs.flexDirection === 'column') {
+            if (cs.position === 'static') btn.style.position = 'relative';
+            badge.classList.add('kb-badge-corner');
+          }
+          btn.insertBefore(badge, btn.firstChild);
+        });
+      } finally {
+        isUpdating = false;
+      }
+    }
+
+    function scheduleRefresh(delay) {
+      clearTimeout(scheduledTimer);
+      scheduledTimer = setTimeout(() => refresh(false), delay || 60);
+    }
+
+    win.addEventListener(
+      'keydown',
+      function (e) {
+        // Alt + K: bật/tắt nhanh bộ phím tắt
+        if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyK') {
+          e.preventDefault();
+          const next = !isEnabled();
+          setEnabled(next);
+          refresh(true);
+          return;
+        }
+        if (!isEnabled()) return;
+
+        if (!activeModal || !isVisible(activeModal)) refresh(false);
+        if (!activeModal) return;
+
+        // Nếu đang gõ chữ trong modal (không phải cổng Recall Gate) và bấm Esc -> thoát ô gõ trước
+        if (e.key === 'Escape' && isTypingTarget(doc.activeElement)) {
+          if (!doc.activeElement.closest('#recallGateBackdrop')) {
+            doc.activeElement.blur();
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          return;
+        }
+
+        if (isTypingTarget(e.target) || isTypingTarget(doc.activeElement)) return;
+        if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+
+        // Phím mũi tên lên/xuống & PgUp/PgDn/Home/End để cuộn thanh trượt trong modal (nhường lại khi đang đi bộ trong Bistro/Căn hộ)
+        if (!activeWalkMode && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) {
+          const sc = activeScroller && isVisible(activeScroller) ? activeScroller : findScroller(activeModal);
+          if (sc) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const step = Math.max(120, Math.round(sc.clientHeight * 0.3));
+            const page = Math.max(240, Math.round(sc.clientHeight * 0.82));
+            if (e.key === 'ArrowDown') sc.scrollBy({ top: step, behavior: 'smooth' });
+            else if (e.key === 'ArrowUp') sc.scrollBy({ top: -step, behavior: 'smooth' });
+            else if (e.key === 'PageDown') sc.scrollBy({ top: page, behavior: 'smooth' });
+            else if (e.key === 'PageUp') sc.scrollBy({ top: -page, behavior: 'smooth' });
+            else if (e.key === 'Home') sc.scrollTo({ top: 0, behavior: 'smooth' });
+            else if (e.key === 'End') sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+            scheduleRefresh(180);
+            return;
+          }
+        }
+
+        // Phím số 1-9 (và 0 cho mục thứ 10) để bấm nhanh nút lựa chọn
+        if (/^[0-9]$/.test(e.key)) {
+          const idx = e.key === '0' ? 9 : parseInt(e.key, 10) - 1;
+          const targetBtn = mappedButtons[idx];
+          if (targetBtn && isVisible(targetBtn) && !targetBtn.disabled) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            targetBtn.classList.add('kb-flash-pop');
+            setTimeout(() => targetBtn.classList.remove('kb-flash-pop'), 160);
+            targetBtn.click();
+            scheduleRefresh(90);
+          }
+        }
+      },
+      true
+    );
+
+    doc.addEventListener('scroll', () => { if (activeModal) scheduleRefresh(110); }, true);
+    win.addEventListener('resize', () => { if (activeModal) scheduleRefresh(120); });
+    doc.addEventListener('click', () => scheduleRefresh(80), true);
+
+    const obs = new MutationObserver((mutations) => {
+      if (isUpdating) return;
+      const meaningful = mutations.some((m) => {
+        if (m.target && (m.target.id === 'kbHudPill' || m.target.classList?.contains('kb-num-badge'))) return false;
+        const nodes = [...(m.addedNodes || []), ...(m.removedNodes || [])];
+        if (!nodes.length) return true;
+        return nodes.some((n) => !(n.nodeType === 1 && (n.id === 'kbHudPill' || n.classList?.contains('kb-num-badge'))));
+      });
+      if (meaningful) scheduleRefresh(70);
+    });
+    obs.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'disabled', 'hidden']
+    });
+
+    scheduleRefresh(150);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => installEngine(window, false));
+  } else {
+    installEngine(window, false);
+  }
+
+  function hookFarmIframe() {
+    const iframes = document.querySelectorAll('iframe.farm2d-embed-frame, #panelFarm2d iframe');
+    iframes.forEach((frame) => {
+      if (frame.__kbHooked) return;
+      frame.__kbHooked = true;
+      const tryAttach = () => {
+        try {
+          if (frame.contentWindow && frame.contentDocument && frame.contentDocument.body) {
+            installEngine(frame.contentWindow, true);
+          }
+        } catch (_) {}
+      };
+      frame.addEventListener('load', tryAttach);
+      tryAttach();
+    });
+  }
+
+  hookFarmIframe();
+  const frameObserver = new MutationObserver(hookFarmIframe);
+  frameObserver.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+<!-- ============================================================
+     NHIỆM VỤ 2: FARM 2D DEEP KEYBOARD (Q/E ĐỔI TAB • PHÍM TẮT HUD • AUTO-FOCUS)
+     ============================================================ -->
+<script id="kbFarmNavEngineScript">
+(function () {
+  const STYLE_ID = 'kbFarmNavStyles';
+  const STORAGE_KEY = 'kb_first_enabled_v1';
+
+  const FARM_KB_CSS = `
+    .kb-hud-key {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      z-index: 8;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 6px;
+      background: rgba(32, 18, 36, 0.88);
+      color: #fff8fc;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+    .kb-tab-cue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: rgba(136, 14, 79, 0.12);
+      color: #880e4f;
+      border: 1px dashed rgba(236, 64, 122, 0.55);
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 10.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+      align-self: center;
+      pointer-events: none;
+      user-select: none;
+    }
+    #kbFarmHelpOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: rgba(20, 12, 26, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #kbFarmHelpOverlay.open { display: flex; }
+    .kb-help-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #fffbfd;
+      color: #261624;
+      border: 2px solid #f48fb1;
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .kb-help-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed #f2bdd3;
+    }
+    .kb-help-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #880e4f;
+    }
+    .kb-help-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .kb-help-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #fff3f8;
+      border: 1px solid #f4d6e3;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .kb-help-item kbd {
+      min-width: 24px;
+      padding: 2px 6px;
+      text-align: center;
+      border-radius: 6px;
+      background: #880e4f;
+      color: #ffffff;
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 11px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .kb-help-foot {
+      font-size: 11.5px;
+      color: #7b5568;
+      line-height: 1.55;
+      background: #fff8fb;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px dashed #f2bdd3;
+    }
+  `;
+
+  // Quy tắc nhận diện chính xác nút HUD trong Nông Trại 2D (giữ nguyên W A S D, M phát âm, 1-0 hạt giống)
+  const HUD_KEY_RULES = [
+    { key: 'r', label: 'Nhà hàng Bistro',     sel: '#bistroHudBtn',    re: /(nhà hàng|bistro)/i },
+    { key: 'c', label: 'Khu Căn hộ',          sel: '#apartmentHudBtn', re: /(căn hộ|apartment)/i },
+    { key: 't', label: 'Phòng Thay đồ',       sel: '#boutiqueHudBtn',  re: /(thay đồ|boutique)/i },
+    { key: 'k', label: 'Kho nông sản',        sel: 'button[onclick*="openBarnModal"]',     re: /(🏡\s*kho|\bkho\b)/i },
+    { key: 'o', label: 'Đơn hàng',            sel: 'button[onclick*="openOrdersModal"]',   re: /(🚚\s*đơn|đơn hàng)/i },
+    { key: 'q', label: 'Nhiệm vụ',            sel: 'button[onclick*="openQuestModal"]',    re: /(📋\s*nv|nhiệm vụ)/i },
+    { key: 'g', label: 'Hòm Thư Quà',         sel: '#mailboxHudBtn',   re: /(📬\s*thư|hòm thư)/i },
+    { key: 'h', label: 'Ấp Trứng Linh Thú',   sel: '#hatcheryHudBtn',  re: /(ấp trứng|trứng)/i },
+    { key: 'u', label: 'Trang trí Nông trại', sel: 'button[onclick*="openDecorModal"]',    re: /(🎀\s*trang trí|trang trí)/i },
+    { key: 'x', label: 'Khai hoang Bản đồ',   sel: 'button[onclick*="openZonesListModal"]', re: /(khai hoang|vùng đất)/i },
+    { key: 'l', label: 'Sổ tay Sưu tập',      sel: 'button[onclick*="openAlmanacModal"]',  re: /(sổ tay|sưu tập)/i },
+    { key: 'p', label: 'Từ Cần Ôn',           sel: 'button[onclick*="openReviewModal"]',   re: /(cần ôn|📌)/i },
+    { key: 'b', label: 'Điểm danh 7 ngày',    sel: 'button[onclick*="openStreakModal"]',   re: /(điểm danh|🎁)/i },
+    { key: 'f', label: 'Đổi Nhân vật',        sel: '#charHudBtn',      re: /(nhân vật|chibi)/i },
+    { key: 'e', label: 'Khách / Boss / Rương', sel: '#raidHudBtn, #raidChestHudBtn, #visitorHudBtn', re: /(boss|rương|khách)/i }
+  ];
+
+  function isEnabled() {
+    try { return localStorage.getItem(STORAGE_KEY) !== '0'; } catch (_) { return true; }
+  }
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      const t = (el.type || 'text').toLowerCase();
+      return !['button', 'submit', 'reset', 'checkbox', 'radio'].includes(t);
+    }
+    return false;
+  }
+
+  function installDeepNav(win, isFarmFrame) {
+    if (!win || !win.document || win.__kbFarmNavInstalled) return;
+    win.__kbFarmNavInstalled = true;
+    const doc = win.document;
+
+    if (!doc.getElementById(STYLE_ID)) {
+      const st = doc.createElement('style');
+      st.id = STYLE_ID;
+      st.textContent = FARM_KB_CSS;
+      (doc.head || doc.documentElement).appendChild(st);
+    }
+
+    let helpOverlay = null;
+    if (isFarmFrame) {
+      helpOverlay = doc.getElementById('kbFarmHelpOverlay');
+      if (!helpOverlay) {
+        helpOverlay = doc.createElement('div');
+        helpOverlay.id = 'kbFarmHelpOverlay';
+        helpOverlay.className = 'kb-ignore';
+        helpOverlay.innerHTML = '<div class="kb-help-card"></div>';
+        helpOverlay.addEventListener('click', (e) => {
+          if (e.target === helpOverlay) helpOverlay.classList.remove('open');
+        });
+        doc.body.appendChild(helpOverlay);
+      }
+    }
+
+    const MODAL_IGNORE_SEL =
+      '.top-bar, .pomo-corner-widget, .parking-bubble-btn, .recall-toast, .uni-emoji-fab, #panelFarm2d, #vocabGamesArea, #kbHudPill, #kbCmdBackdrop, #kbGlobalHelpOverlay, #kbFarmHelpOverlay, #recallGateBackdrop, .kb-ignore';
+
+    let hudMap = new Map();
+    let activeModalTabBars = [];
+    let isUpdating = false;
+    let timer = null;
+
+    function isVisible(el) {
+      if (!el || !el.isConnected) return false;
+      const cs = win.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.2) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 12 && r.height > 12;
+    }
+
+    function isFarmQuizActive() {
+      if (!isFarmFrame) return false;
+      const mc = doc.getElementById('modalCard');
+      if (!mc || !isVisible(mc)) return false;
+      return Boolean(mc.querySelector('.quiz-deck-strip, .quiz-opt-btn, .quiz-options, .dictation-audio-bar, .quiz-edit-panel'));
+    }
+
+    function findActiveModalForTabs() {
+      if (isFarmFrame) {
+        const mb = doc.getElementById('modalBackdrop');
+        if (!mb || !mb.classList.contains('open')) return null;
+        if (isFarmQuizActive()) return null;
+
+        const bDrawer = doc.getElementById('bistroDrawerBackdrop');
+        if (bDrawer && isVisible(bDrawer)) {
+          const panel = bDrawer.querySelector('.bistro-drawer-panel');
+          if (panel && isVisible(panel)) return panel;
+        }
+        const aDrawer = doc.getElementById('aptDrawerBackdrop');
+        if (aDrawer && isVisible(aDrawer)) {
+          const panel = aDrawer.querySelector('.apt-drawer-panel');
+          if (panel && isVisible(panel)) return panel;
+        }
+
+        const mc = doc.getElementById('modalCard');
+        if (!mc || !isVisible(mc)) return null;
+        // Khi đang ở màn đi lại Bistro / Căn hộ (chưa mở drawer) thì không chiếm Q/E/ArrowLeft/Right
+        if (
+          (mc.querySelector('#bistroHallCanvas') && isVisible(mc.querySelector('#bistroHallCanvas'))) ||
+          (mc.querySelector('#apartmentCutawayCanvas') && isVisible(mc.querySelector('#apartmentCutawayCanvas')))
+        ) {
+          return null;
+        }
+        return mc;
+      }
+
+      const vw = win.innerWidth;
+      const vh = win.innerHeight;
+      const pool = new Set([
+        ...doc.querySelectorAll(
+          '[role="dialog"], .open, .show, [class*="modal"], [class*="Modal"], [class*="dialog"], [class*="Dialog"], [class*="overlay"], [class*="Overlay"], [class*="popup"], [class*="Popup"], [class*="sheet"], [class*="Sheet"]'
+        ),
+        ...doc.querySelectorAll('body > *')
+      ]);
+
+      const candidates = [];
+      for (const el of pool) {
+        if (!el || el.matches(MODAL_IGNORE_SEL) || el.closest(MODAL_IGNORE_SEL)) continue;
+        const cs = win.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.15) continue;
+        if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+        const z = parseInt(cs.zIndex, 10);
+        if (isNaN(z) || z < 10) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 180 || r.height < 110) continue;
+        candidates.push({ el, z });
+      }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => b.z - a.z);
+      let top = candidates[0].el;
+
+      const tr = top.getBoundingClientRect();
+      if (tr.width >= vw * 0.9 && tr.height >= vh * 0.9) {
+        const inner = Array.from(top.children).find((ch) => {
+          if (!isVisible(ch)) return false;
+          const r = ch.getBoundingClientRect();
+          return r.width >= 180 && r.height >= 110;
+        });
+        if (inner) top = inner;
+      }
+      return top;
+    }
+
+    function isTabSelected(btn) {
+      if (!btn) return false;
+      if (btn.getAttribute('aria-selected') === 'true' || btn.getAttribute('aria-pressed') === 'true') return true;
+      const cls = String(btn.className || '');
+      return /\b(active|selected|current|on|is-active|tab-active)\b/i.test(cls);
+    }
+
+    function findModalTabBars(modal) {
+      if (!modal) return [];
+      const bars = [];
+      const seenParents = new Set();
+      const containers = [modal, ...modal.querySelectorAll('div, nav, header, section, ul')];
+
+      for (const box of containers) {
+        if (seenParents.has(box) || !isVisible(box)) continue;
+        const directBtns = Array.from(box.children).filter(
+          (ch) =>
+            (ch.tagName === 'BUTTON' || ch.getAttribute('role') === 'tab' || ch.getAttribute('role') === 'button') &&
+            isVisible(ch) &&
+            !ch.disabled &&
+            !ch.classList.contains('kb-tab-cue')
+        );
+        if (directBtns.length < 2 || directBtns.length > 14) continue;
+
+        const rects = directBtns.map((b) => b.getBoundingClientRect());
+        const avgH = rects.reduce((s, r) => s + r.height, 0) / rects.length;
+        if (avgH > 60 || avgH < 20) continue;
+
+        const minTop = Math.min(...rects.map((r) => r.top));
+        const maxTop = Math.max(...rects.map((r) => r.top));
+        if (maxTop - minTop > 64) continue;
+
+        const meta = `${box.className || ''} ${box.id || ''} ${box.getAttribute('role') || ''}`;
+        const hasTabHint = /(tab|nav|cat|filter|layer|sub|pill|floor|menu|switch|seg|strip|bar)/i.test(meta);
+        const activeCount = directBtns.filter((b) => isTabSelected(b)).length;
+
+        if (hasTabHint || activeCount === 1) {
+          seenParents.add(box);
+          bars.push({ container: box, buttons: directBtns, top: minTop });
+        }
+      }
+
+      bars.sort((a, b) => a.top - b.top);
+      return bars.slice(0, 2);
+    }
+
+    function cycleTabBar(bar, delta) {
+      if (!bar || !bar.buttons || bar.buttons.length < 2) return false;
+      const btns = bar.buttons.filter((b) => isVisible(b) && !b.disabled);
+      if (btns.length < 2) return false;
+      let idx = btns.findIndex((b) => isTabSelected(b));
+      if (idx < 0) idx = delta > 0 ? -1 : 0;
+      const nextIdx = (idx + delta + btns.length) % btns.length;
+      const target = btns[nextIdx];
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      target.classList.add('kb-flash-pop');
+      setTimeout(() => target.classList.remove('kb-flash-pop'), 160);
+      target.click();
+      scheduleRefresh(90);
+      return true;
+    }
+
+    function detectFarmHudButtons() {
+      const map = new Map();
+      if (!isFarmFrame) return map;
+      const mb = doc.getElementById('modalBackdrop');
+      if (mb && mb.classList.contains('open')) return map;
+
+      for (const rule of HUD_KEY_RULES) {
+        let match = null;
+        if (rule.sel) {
+          const candidates = Array.from(doc.querySelectorAll(rule.sel));
+          match = candidates.find((b) => isVisible(b) && !b.disabled);
+        }
+        if (!match) {
+          const allBtns = Array.from(doc.querySelectorAll('button, [role="button"]')).filter(
+            (b) => isVisible(b) && !b.disabled && !b.closest('#kbFarmHelpOverlay') && !b.closest('#modalBackdrop')
+          );
+          match = allBtns.find((b) => {
+            if ([...map.values()].some((v) => v.btn === b)) return false;
+            const text = [b.innerText || b.textContent || '', b.title || '', b.id || ''].join(' ');
+            return rule.re.test(text);
+          });
+        }
+        if (match) {
+          map.set(rule.key, { btn: match, label: rule.label });
+        }
+      }
+      return map;
+    }
+
+    function clearNavBadges() {
+      doc.querySelectorAll('.kb-hud-key, .kb-tab-cue').forEach((n) => n.remove());
+    }
+
+    function renderHelpContent() {
+      if (!helpOverlay) return;
+      const card = helpOverlay.querySelector('.kb-help-card');
+      const items = [];
+      hudMap.forEach((v, k) => {
+        items.push(`<div class="kb-help-item"><kbd>${k.toUpperCase()}</kbd><span>${v.label}</span></div>`);
+      });
+      card.innerHTML = `
+        <div class="kb-help-head">
+          <div class="kb-help-title">⌨️ Phím tắt Nông Trại 2D</div>
+          <button type="button" id="kbHelpCloseBtn" style="border:none;background:#fce4ec;color:#880e4f;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+        <div class="kb-help-grid">
+          ${items.length ? items.join('') : '<div style="grid-column:1/-1;font-size:12.5px;color:#7b5568;">Mở rộng HUD để thấy đủ các nút công trình trên bản đồ.</div>'}
+        </div>
+        <div class="kb-help-foot">
+          <b>Trên bản đồ:</b> <kbd>W A S D</kbd> / <kbd>↑↓←→</kbd> đi lại • <kbd>Space</kbd>/<kbd>Enter</kbd> tương tác • <kbd>1–9, 0</kbd> chọn hạt giống • <kbd>M</kbd> phát âm • <kbd>Shift</kbd> gợi ý.<br>
+          <b>Trong các bảng mở lên:</b> <kbd>1–9, 0</kbd> chọn nhanh • <kbd>↑↓</kbd> cuộn thanh trượt • <kbd>Q</kbd>/<kbd>E</kbd> hoặc <kbd>←</kbd>/<kbd>→</kbd> đổi tab con • <kbd>Esc</kbd> đóng.<br>
+          <b>Toàn web:</b> <kbd>Ctrl+K</kbd> nhảy nhanh • <kbd>Alt+1..0</kbd> đổi tab học • <kbd>Alt+K</kbd> ẩn/hiện nhãn phím.
+        </div>
+      `;
+      const closeBtn = card.querySelector('#kbHelpCloseBtn');
+      if (closeBtn) closeBtn.onclick = () => helpOverlay.classList.remove('open');
+    }
+
+    function refresh() {
+      if (isUpdating) return;
+      isUpdating = true;
+      try {
+        clearNavBadges();
+        hudMap.clear();
+        activeModalTabBars = [];
+
+        if (!isEnabled()) return;
+
+        const modal = findActiveModalForTabs();
+        if (modal) {
+          activeModalTabBars = findModalTabBars(modal);
+          activeModalTabBars.forEach((bar, barIdx) => {
+            const leftKey = barIdx === 0 ? 'Q' : '[';
+            const rightKey = barIdx === 0 ? 'E' : ']';
+            const leftCue = doc.createElement('span');
+            leftCue.className = 'kb-tab-cue';
+            leftCue.textContent = leftKey;
+            const rightCue = doc.createElement('span');
+            rightCue.className = 'kb-tab-cue';
+            rightCue.textContent = rightKey;
+            bar.container.insertBefore(leftCue, bar.container.firstChild);
+            bar.container.appendChild(rightCue);
+          });
+          return;
+        }
+
+        if (isFarmFrame) {
+          hudMap = detectFarmHudButtons();
+          hudMap.forEach(({ btn }, key) => {
+            const cs = win.getComputedStyle(btn);
+            if (cs.position === 'static') btn.style.position = 'relative';
+            if (cs.overflow === 'hidden') btn.style.overflow = 'visible';
+            const tag = doc.createElement('span');
+            tag.className = 'kb-hud-key';
+            tag.textContent = key.toUpperCase();
+            btn.appendChild(tag);
+          });
+        }
+      } finally {
+        isUpdating = false;
+      }
+    }
+
+    function scheduleRefresh(delay) {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, delay || 85);
+    }
+
+    win.addEventListener(
+      'keydown',
+      function (e) {
+        if (!isEnabled()) return;
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+        if (helpOverlay && helpOverlay.classList.contains('open')) {
+          if (e.key === 'Escape' || e.key === '?' || e.key === 'F1') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            helpOverlay.classList.remove('open');
+          }
+          return;
+        }
+
+        if (isTypingTarget(e.target) || isTypingTarget(doc.activeElement)) return;
+
+        if (isFarmFrame && (e.key === '?' || e.key === 'F1')) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          refresh();
+          renderHelpContent();
+          helpOverlay.classList.add('open');
+          return;
+        }
+
+        const modal = findActiveModalForTabs();
+        if (modal) {
+          if (!activeModalTabBars.length) activeModalTabBars = findModalTabBars(modal);
+          const k = e.key.toLowerCase();
+
+          if (activeModalTabBars[0] && (k === 'q' || e.key === 'ArrowLeft')) {
+            if (cycleTabBar(activeModalTabBars[0], -1)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+            return;
+          }
+          if (activeModalTabBars[0] && (k === 'e' || e.key === 'ArrowRight')) {
+            if (cycleTabBar(activeModalTabBars[0], 1)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+            return;
+          }
+          if (activeModalTabBars[1] && (e.key === '[' || e.key === ']')) {
+            if (cycleTabBar(activeModalTabBars[1], e.key === '[' ? -1 : 1)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          }
+          return;
+        }
+
+        if (!isFarmFrame || e.shiftKey) return;
+        const mb = doc.getElementById('modalBackdrop');
+        if (mb && mb.classList.contains('open')) return;
+
+        const lk = e.key.toLowerCase();
+        const found = hudMap.get(lk);
+        if (found && isVisible(found.btn) && !found.btn.disabled) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          found.btn.classList.add('kb-flash-pop');
+          setTimeout(() => found.btn.classList.remove('kb-flash-pop'), 150);
+          found.btn.click();
+          scheduleRefresh(110);
+        }
+      },
+      true
+    );
+
+    doc.addEventListener('click', () => scheduleRefresh(100), true);
+    win.addEventListener('resize', () => scheduleRefresh(140));
+
+    const obs = new MutationObserver((mutations) => {
+      if (isUpdating) return;
+      const meaningful = mutations.some((m) => {
+        const cls = m.target?.className || '';
+        if (typeof cls === 'string' && /kb-(hud-key|tab-cue|num-badge)/.test(cls)) return false;
+        if (m.target?.id === 'kbFarmHelpOverlay' || m.target?.id === 'kbHudPill') return false;
+        const nodes = [...(m.addedNodes || []), ...(m.removedNodes || [])];
+        if (!nodes.length) return true;
+        return nodes.some((n) => {
+          if (n.nodeType !== 1) return false;
+          const c = typeof n.className === 'string' ? n.className : '';
+          return !/kb-(hud-key|tab-cue|num-badge)/.test(c) && n.id !== 'kbFarmHelpOverlay' && n.id !== 'kbHudPill';
+        });
+      });
+      if (meaningful) scheduleRefresh(90);
+    });
+    obs.observe(doc.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'disabled', 'hidden', 'aria-selected']
+    });
+
+    scheduleRefresh(180);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => installDeepNav(window, false));
+  } else {
+    installDeepNav(window, false);
+  }
+
+  function focusFarmFrame() {
+    const panel = document.getElementById('panelFarm2d');
+    if (!panel || !panel.classList.contains('active')) return;
+    if (isTypingTarget(document.activeElement)) return;
+    const frame = panel.querySelector('iframe.farm2d-embed-frame, iframe');
+    if (!frame) return;
+    setTimeout(() => {
+      try {
+        frame.focus();
+        if (frame.contentWindow) frame.contentWindow.focus();
+      } catch (_) {}
+    }, 60);
+  }
+
+  function hookFarmFrames() {
+    const frames = document.querySelectorAll('iframe.farm2d-embed-frame, #panelFarm2d iframe');
+    frames.forEach((frame) => {
+      if (frame.__kbFarmDeepHooked) return;
+      frame.__kbFarmDeepHooked = true;
+      const attach = () => {
+        try {
+          if (frame.contentWindow && frame.contentDocument && frame.contentDocument.body) {
+            installDeepNav(frame.contentWindow, true);
+            focusFarmFrame();
+          }
+        } catch (_) {}
+      };
+      frame.addEventListener('load', attach);
+      attach();
+    });
+  }
+
+  hookFarmFrames();
+  const rootObs = new MutationObserver(() => {
+    hookFarmFrames();
+    const panel = document.getElementById('panelFarm2d');
+    if (panel && panel.classList.contains('active') && document.activeElement === document.body) {
+      focusFarmFrame();
+    }
+  });
+  rootObs.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class']
+  });
+
+  window.addEventListener('keydown', function (e) {
+    const panel = document.getElementById('panelFarm2d');
+    if (!panel || !panel.classList.contains('active')) return;
+    if (isTypingTarget(document.activeElement) || e.ctrlKey || e.altKey || e.metaKey) return;
+    const cmdOpen = document.getElementById('kbCmdBackdrop')?.classList.contains('open');
+    if (cmdOpen) return;
+    const frame = panel.querySelector('iframe.farm2d-embed-frame, iframe');
+    if (frame && document.activeElement !== frame) {
+      if (/^(w|a|s|d|ArrowUp|ArrowDown|ArrowLeft|ArrowRight| |Enter|\?)$/i.test(e.key)) {
+        focusFarmFrame();
+      }
+    }
+  });
+})();
+</script>
+
+<!-- ============================================================
+     NHIỆM VỤ 3: GLOBAL STUDY WEB KEYBOARD NAVIGATION
+     (ALT+1..0 ĐỔI TAB • ALT+Q/E TAB CON • CUỘN KHUNG CON • / TÌM KIẾM • XUYÊN IFRAME)
+     ============================================================ -->
+<script id="kbGlobalWebNavScript">
+(function () {
+  const STYLE_ID = 'kbGlobalWebNavStyles';
+  const STORAGE_KEY = 'kb_first_enabled_v1';
+
+  const GLOBAL_KB_CSS = `
+    .tab-btn .kb-tab-num {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 4px;
+      background: rgba(var(--th-heading-rgb, 136, 14, 79), 0.14);
+      color: var(--th-heading, #880e4f);
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 14px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0.82;
+      transition: background 0.15s, color 0.15s, opacity 0.15s;
+    }
+    .tab-btn.active .kb-tab-num {
+      background: var(--th-accent, #ec407a);
+      color: #ffffff;
+      opacity: 1;
+    }
+    @media (max-width: 767px) {
+      .tab-btn .kb-tab-num { display: none; }
+    }
+    #kbGlobalToast {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 100001;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(34, 20, 38, 0.9);
+      color: #fff6fa;
+      border: 1.5px solid rgba(244, 143, 177, 0.65);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    #kbGlobalToast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #kbGlobalHelpOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100002;
+      background: rgba(20, 12, 26, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #kbGlobalHelpOverlay.open { display: flex; }
+    .kb-ghelp-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--th-surface, #ffffff);
+      color: var(--th-text, #202124);
+      border: 2px solid var(--th-accent-soft, #f48fb1);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34);
+    }
+    .kb-ghelp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 11px;
+      border-bottom: 1.5px dashed var(--th-border, #f2bdd3);
+    }
+    .kb-ghelp-title {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--th-heading, #880e4f);
+    }
+    .kb-ghelp-sec {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--th-muted, #8d6374);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 10px 0 6px 2px;
+    }
+    .kb-ghelp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    @media (max-width: 480px) {
+      .kb-ghelp-grid { grid-template-columns: 1fr; }
+    }
+    .kb-ghelp-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--th-surface-soft, #fff6f9);
+      border: 1px solid var(--th-border-soft, #f4d6e3);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .kb-ghelp-row kbd {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--th-heading, #880e4f);
+      color: #ffffff;
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+  `;
+
+  const MAIN_TAB_CODES = [
+    { code: 'Digit1', label: '1' },
+    { code: 'Digit2', label: '2' },
+    { code: 'Digit3', label: '3' },
+    { code: 'Digit4', label: '4' },
+    { code: 'Digit5', label: '5' },
+    { code: 'Digit6', label: '6' },
+    { code: 'Digit7', label: '7' },
+    { code: 'Digit8', label: '8' },
+    { code: 'Digit9', label: '9' },
+    { code: 'Digit0', label: '0' },
+    { code: 'Minus',  label: '-' },
+    { code: 'Equal',  label: '=' }
+  ];
+
+  const SUBTAB_SELECTORS = [
+    '.vocab-subtabs .vocab-subtab-btn',
+    '.stats-subtabs .stats-subtab-btn',
+    '.dict-mode-tabs .dict-mode-btn',
+    '.wr-task-switch .wr-task-sw-btn',
+    '.sr-view-toggle .sr-view-btn',
+    '.sr-filter-chips .sr-filter-chip',
+    '.todo-filter-chips .todo-filter-chip'
+  ];
+
+  const INNER_SCROLLER_SELECTORS = [
+    '.timeline-scroll',
+    '.dict-transcript-list',
+    '.dict-article-pane',
+    '.diary-archive-list',
+    '.srec-table-wrap',
+    '.sr-table-wrap'
+  ];
+
+  function isEnabled() {
+    try { return localStorage.getItem(STORAGE_KEY) !== '0'; } catch (_) { return true; }
+  }
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      const t = (el.type || 'text').toLowerCase();
+      return !['button', 'submit', 'reset', 'checkbox', 'radio', 'range'].includes(t);
+    }
+    return false;
+  }
+
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.2) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 8;
+  }
+
+  function initGlobalNav() {
+    if (window.__kbGlobalWebNavInstalled) return;
+    window.__kbGlobalWebNavInstalled = true;
+
+    if (!document.getElementById(STYLE_ID)) {
+      const st = document.createElement('style');
+      st.id = STYLE_ID;
+      st.textContent = GLOBAL_KB_CSS;
+      (document.head || document.documentElement).appendChild(st);
+    }
+
+    let toast = document.getElementById('kbGlobalToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'kbGlobalToast';
+      toast.className = 'kb-ignore';
+      document.body.appendChild(toast);
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+    }
+
+    let helpOverlay = document.getElementById('kbGlobalHelpOverlay');
+    if (!helpOverlay) {
+      helpOverlay = document.createElement('div');
+      helpOverlay.id = 'kbGlobalHelpOverlay';
+      helpOverlay.className = 'kb-ignore';
+      helpOverlay.innerHTML = '<div class="kb-ghelp-card"></div>';
+      helpOverlay.addEventListener('click', (e) => {
+        if (e.target === helpOverlay) helpOverlay.classList.remove('open');
+      });
+      document.body.appendChild(helpOverlay);
+    }
+
+    function getVisibleMainTabs() {
+      return Array.from(document.querySelectorAll('.tabs .tab-btn')).filter((b) => isVisible(b) && !b.disabled);
+    }
+
+    function refreshTabBadges() {
+      document.querySelectorAll('.tab-btn .kb-tab-num').forEach((n) => n.remove());
+      if (!isEnabled()) return;
+      const tabs = getVisibleMainTabs();
+      tabs.forEach((btn, idx) => {
+        if (idx >= MAIN_TAB_CODES.length) return;
+        const badge = document.createElement('span');
+        badge.className = 'kb-tab-num';
+        badge.textContent = MAIN_TAB_CODES[idx].label;
+        btn.appendChild(badge);
+      });
+    }
+
+    function openGlobalHelp() {
+      const tabs = getVisibleMainTabs();
+      const tabRows = tabs
+        .slice(0, MAIN_TAB_CODES.length)
+        .map((btn, i) => {
+          const cleanName = (btn.innerText || btn.textContent || '')
+            .replace(/^\s*[0-9\-=]\s*/, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          return `<div class="kb-ghelp-row"><kbd>Alt+${MAIN_TAB_CODES[i].label}</kbd><span>${cleanName || 'Tab ' + (i + 1)}</span></div>`;
+        })
+        .join('');
+
+      const card = helpOverlay.querySelector('.kb-ghelp-card');
+      card.innerHTML = `
+        <div class="kb-ghelp-head">
+          <div class="kb-ghelp-title">⌨️ Phím tắt toàn web học tập</div>
+          <button type="button" id="kbGHelpClose" style="border:none;background:var(--th-surface-tint,#fce4ec);color:var(--th-heading,#880e4f);width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+        <div class="kb-ghelp-sec">Chuyển nhanh Tab chính (dùng được cả trong Nông Trại 2D)</div>
+        <div class="kb-ghelp-grid">${tabRows}</div>
+        <div class="kb-ghelp-sec">Điều hướng & Thao tác nhanh</div>
+        <div class="kb-ghelp-grid">
+          <div class="kb-ghelp-row"><kbd>Ctrl+K</kbd><span>Bảng nhảy nhanh mọi mục</span></div>
+          <div class="kb-ghelp-row"><kbd>Alt+[ / ]</kbd><span>Tab chính trước / sau</span></div>
+          <div class="kb-ghelp-row"><kbd>Alt+Q / E</kbd><span>Tab con trước / sau</span></div>
+          <div class="kb-ghelp-row"><kbd>↑ / ↓</kbd><span>Cuộn danh sách / Timeline</span></div>
+          <div class="kb-ghelp-row"><kbd>/</kbd><span>Nhảy vào ô tìm kiếm</span></div>
+          <div class="kb-ghelp-row"><kbd>Alt+N</kbd><span>Thêm mới / Ô nhập nhanh</span></div>
+          <div class="kb-ghelp-row"><kbd>Alt+T / S</kbd><span>Mở Chủ đề / Cài đặt</span></div>
+          <div class="kb-ghelp-row"><kbd>Alt+K</kbd><span>Bật/tắt toàn bộ nhãn phím</span></div>
+          <div class="kb-ghelp-row"><kbd>1–9 / ↑↓</kbd><span>Chọn & cuộn trong Modal</span></div>
+          <div class="kb-ghelp-row"><kbd>?</kbd><span>Phím tắt trong Nông Trại</span></div>
+        </div>
+      `;
+      const closeBtn = card.querySelector('#kbGHelpClose');
+      if (closeBtn) closeBtn.onclick = () => helpOverlay.classList.remove('open');
+      helpOverlay.classList.add('open');
+    }
+
+    function hasOpenModal() {
+      const openBackdrop = document.querySelector(
+        '.theme-studio-backdrop.open, .break-modal-backdrop.open, .recall-gate-backdrop.open, .sheet-backdrop.open, .bottom-sheet.open, .wr-lightbox-backdrop.open, .parking-bubble-panel.open, .rd-lookup-popover.open, #kbGlobalHelpOverlay.open, #kbCmdBackdrop.open'
+      );
+      return Boolean(openBackdrop && isVisible(openBackdrop));
+    }
+
+    function isInteractiveGameOrCardActive() {
+      if (document.body.classList.contains('farm2d-fs-open') || document.body.classList.contains('farm2d-modal-fs-open') || document.body.classList.contains('vocab-game-fs-open')) {
+        return true;
+      }
+      const farmPanel = document.getElementById('panelFarm2d');
+      if (farmPanel && farmPanel.classList.contains('active')) return true;
+
+      const specialAreas = ['#vocabFlashcardArea', '#vocabSrsArea', '#vocabMcqArea', '#vocabGamesArea'];
+      return specialAreas.some((sel) => {
+        const el = document.querySelector(sel);
+        return el && isVisible(el);
+      });
+    }
+
+    function switchMainTabByIndex(idx) {
+      const tabs = getVisibleMainTabs();
+      if (!tabs.length) return false;
+      const safeIdx = ((idx % tabs.length) + tabs.length) % tabs.length;
+      const btn = tabs[safeIdx];
+      if (!btn) return false;
+
+      if (document.body.classList.contains('farm2d-fs-open') || document.body.classList.contains('farm2d-modal-fs-open')) {
+        if (typeof exitPastelFarm2dFullscreen === 'function') {
+          exitPastelFarm2dFullscreen();
+        } else {
+          const panel = document.getElementById('panelFarm2d');
+          if (panel) panel.classList.remove('farm2d-fs-active', 'farm2d-modal-fs-active');
+          document.body.classList.remove('farm2d-fs-open', 'farm2d-modal-fs-open');
+        }
+      }
+
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      btn.click();
+      const label = (btn.innerText || btn.textContent || '').replace(/^\s*[0-9\-=]\s*/, '').replace(/\s+/g, ' ').trim();
+      showToast(`📑 ${label || 'Tab ' + (safeIdx + 1)}`);
+      return true;
+    }
+
+    function cycleMainTab(delta) {
+      const tabs = getVisibleMainTabs();
+      if (tabs.length < 2) return false;
+      let cur = tabs.findIndex((b) => b.classList.contains('active'));
+      if (cur < 0) cur = 0;
+      return switchMainTabByIndex(cur + delta);
+    }
+
+    function cycleSubTab(delta) {
+      const panel = document.querySelector('.tab-panel.active');
+      if (!panel) return false;
+      for (const sel of SUBTAB_SELECTORS) {
+        const btns = Array.from(panel.querySelectorAll(sel)).filter((b) => isVisible(b) && !b.disabled);
+        if (btns.length < 2) continue;
+        let idx = btns.findIndex((b) => b.classList.contains('active') || b.getAttribute('aria-selected') === 'true');
+        if (idx < 0) idx = 0;
+        const target = btns[(idx + delta + btns.length) % btns.length];
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          target.click();
+          const txt = (target.innerText || target.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) showToast(`🔀 ${txt}`);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function focusSearchInActiveTab() {
+      const panel = document.querySelector('.tab-panel.active');
+      if (!panel) return false;
+      const prioritySels = [
+        '.sh-bar-search',
+        '.rd-bar-search',
+        '.wr-bar-search',
+        'input[type="search"]',
+        'input[placeholder*="tìm" i]',
+        'input[placeholder*="search" i]',
+        'input[placeholder*="lọc" i]',
+        '.todo-add-row input[type="text"]',
+        '.parking-input-row input[type="text"]'
+      ];
+      for (const sel of prioritySels) {
+        const inp = panel.querySelector(sel);
+        if (inp && isVisible(inp) && !inp.disabled) {
+          inp.focus();
+          if (typeof inp.select === 'function') inp.select();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function triggerQuickAddInActiveTab() {
+      const panel = document.querySelector('.tab-panel.active');
+      if (!panel) return false;
+      const inputSels = [
+        '.todo-add-row input[type="text"]',
+        '.parking-input-row input[type="text"]',
+        '.sr-add-grid input[type="text"]',
+        'input[placeholder*="thêm" i]',
+        'input[placeholder*="nhập tên" i]'
+      ];
+      for (const sel of inputSels) {
+        const inp = panel.querySelector(sel);
+        if (inp && isVisible(inp) && !inp.disabled) {
+          inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inp.focus();
+          showToast('✏️ Sẵn sàng nhập mới');
+          return true;
+        }
+      }
+      const btns = Array.from(panel.querySelectorAll('button')).filter((b) => isVisible(b) && !b.disabled);
+      const addBtn = btns.find((b) => /(\+|thêm|bài mới|tạo mới|ghi giờ)/i.test((b.innerText || b.textContent || '').trim()));
+      if (addBtn) {
+        addBtn.click();
+        return true;
+      }
+      return false;
+    }
+
+    function findActiveInnerScroller() {
+      const panel = document.querySelector('.tab-panel.active');
+      if (!panel) return null;
+      for (const sel of INNER_SCROLLER_SELECTORS) {
+        const el = panel.querySelector(sel);
+        if (el && isVisible(el) && el.scrollHeight > el.clientHeight + 10) return el;
+      }
+      return null;
+    }
+
+    function handleGlobalKeydown(e, fromIframe) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyK') {
+        setTimeout(() => {
+          refreshTabBadges();
+          showToast(isEnabled() ? '⌨️ Đã BẬT điều khiển bàn phím' : '⌨️ Đã TẮT nhãn phím tắt');
+        }, 30);
+        return;
+      }
+
+      if (helpOverlay.classList.contains('open')) {
+        if (e.key === 'Escape' || (e.altKey && e.code === 'KeyH')) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          helpOverlay.classList.remove('open');
+        }
+        return;
+      }
+
+      if (!isEnabled()) return;
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        const tabIdx = MAIN_TAB_CODES.findIndex((item) => item.code === e.code);
+        if (tabIdx !== -1) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          switchMainTabByIndex(tabIdx);
+          return;
+        }
+        if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          cycleMainTab(e.code === 'BracketLeft' ? -1 : 1);
+          return;
+        }
+        if (e.code === 'KeyQ' || e.code === 'KeyE') {
+          if (!fromIframe && !hasOpenModal()) {
+            if (cycleSubTab(e.code === 'KeyQ' ? -1 : 1)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            }
+          }
+          return;
+        }
+        if (e.code === 'KeyT') {
+          const btn = document.querySelector('.btn-theme-top');
+          if (btn) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            btn.click();
+          }
+          return;
+        }
+        if (e.code === 'KeyS') {
+          const btn = document.querySelector('.btn-settings-top');
+          if (btn) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            btn.click();
+          }
+          return;
+        }
+        if (e.code === 'KeyN' && !fromIframe && !hasOpenModal()) {
+          if (triggerQuickAddInActiveTab()) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+          return;
+        }
+        if (e.code === 'KeyH') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          openGlobalHelp();
+          return;
+        }
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !fromIframe && !hasOpenModal()) {
+          const sc = findActiveInnerScroller();
+          if (sc) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const step = Math.max(150, Math.round(sc.clientHeight * 0.45));
+            sc.scrollBy({ top: e.key === 'ArrowDown' ? step : -step, behavior: 'smooth' });
+          }
+          return;
+        }
+      }
+
+      if (fromIframe) return;
+
+      if (e.key === 'Escape' && !hasOpenModal() && isTypingTarget(document.activeElement)) {
+        document.activeElement.blur();
+        e.preventDefault();
+        return;
+      }
+
+      if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      if (isTypingTarget(e.target) || isTypingTarget(document.activeElement)) return;
+      if (hasOpenModal() || isInteractiveGameOrCardActive()) return;
+
+      if (e.key === '/') {
+        if (focusSearchInActiveTab()) {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) {
+        const sc = findActiveInnerScroller();
+        if (sc) {
+          const r = sc.getBoundingClientRect();
+          const inView = r.bottom > 80 && r.top < window.innerHeight - 60;
+          if (inView) {
+            e.preventDefault();
+            const step = e.key.startsWith('Page')
+              ? Math.max(240, Math.round(sc.clientHeight * 0.82))
+              : Math.max(110, Math.round(sc.clientHeight * 0.28));
+            const dir = e.key === 'ArrowDown' || e.key === 'PageDown' ? 1 : -1;
+            sc.scrollBy({ top: dir * step, behavior: 'smooth' });
+          }
+        }
+      }
+    }
+
+    window.addEventListener('keydown', (e) => handleGlobalKeydown(e, false), true);
+
+    function bridgeFarmIframe() {
+      const frames = document.querySelectorAll('iframe.farm2d-embed-frame, #panelFarm2d iframe');
+      frames.forEach((frame) => {
+        if (frame.__kbGlobalBridged) return;
+        frame.__kbGlobalBridged = true;
+        const bind = () => {
+          try {
+            const cw = frame.contentWindow;
+            if (!cw || cw.__kbGlobalBridgeAttached) return;
+            cw.__kbGlobalBridgeAttached = true;
+            cw.addEventListener(
+              'keydown',
+              function (e) {
+                if (e.altKey && !e.ctrlKey && !e.metaKey) {
+                  handleGlobalKeydown(e, true);
+                }
+              },
+              true
+            );
+          } catch (_) {}
+        };
+        frame.addEventListener('load', bind);
+        bind();
+      });
+    }
+
+    refreshTabBadges();
+    bridgeFarmIframe();
+
+    const obs = new MutationObserver(() => {
+      bridgeFarmIframe();
+      if (!document.querySelector('.tab-btn .kb-tab-num') && isEnabled()) {
+        refreshTabBadges();
+      }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGlobalNav);
+  } else {
+    initGlobalNav();
+  }
+})();
+</script>
+
+<!-- ============================================================
+     NHIỆM VỤ 4: BẢNG NHẢY NHANH CTRL+K (COMMAND PALETTE KHÔNG CẦN CHUỘT)
+     GÕ KHÔNG DẤU -> ENTER MỞ TAB, BỘ TỪ VỰNG, BÀI HỌC, CÔNG TRÌNH FARM 2D
+     ============================================================ -->
+<script id="kbCommandPaletteScript">
+(function () {
+  const STYLE_ID = 'kbCmdPaletteStyles';
+  const RECENT_KEY = 'kb_cmd_recent_v1';
+
+  const CMD_CSS = `
+    #kbCmdBackdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100010;
+      background: rgba(20, 12, 26, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      align-items: flex-start;
+      justify-content: center;
+      padding: min(11vh, 88px) 14px 18px 14px;
+    }
+    #kbCmdBackdrop.open {
+      display: flex;
+      animation: kbCmdFadeIn 0.14s ease-out;
+    }
+    @keyframes kbCmdFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    #kbCmdDialog {
+      width: 100%;
+      max-width: 580px;
+      max-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--th-surface, #ffffff);
+      color: var(--th-text, #202124);
+      border: 2px solid var(--th-accent-soft, #f48fb1);
+      border-radius: 20px;
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    .kb-cmd-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      border-bottom: 1.5px solid var(--th-border-soft, #f4d6e3);
+      background: var(--th-surface-alt, #fffbfd);
+    }
+    .kb-cmd-search-ico {
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    #kbCmdInput {
+      flex: 1;
+      min-width: 0;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      padding: 4px 0 !important;
+      font-size: 15.5px !important;
+      font-weight: 700;
+      color: var(--th-text, #202124);
+    }
+    #kbCmdInput::placeholder {
+      color: var(--th-muted, #8d6374);
+      font-weight: 500;
+    }
+    .kb-cmd-esc-pill {
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: var(--th-surface-tint, #fce4ec);
+      color: var(--th-heading, #880e4f);
+      border: 1px solid var(--th-border, #f2bdd3);
+      flex-shrink: 0;
+    }
+    .kb-cmd-cats {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-bottom: 1px dashed var(--th-border-soft, #f4d6e3);
+      background: var(--th-surface-soft, #fff6f9);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .kb-cmd-cats::-webkit-scrollbar { display: none; }
+    .kb-cmd-cat-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--th-border, #f2bdd3);
+      background: var(--th-surface, #ffffff);
+      color: var(--th-heading, #880e4f);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .kb-cmd-cat-btn.active {
+      background: var(--th-accent, #ec407a);
+      color: #ffffff;
+      border-color: var(--th-accent, #ec407a);
+      box-shadow: 0 2px 7px rgba(236, 64, 122, 0.28);
+    }
+    .kb-cmd-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 8px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kb-cmd-group-lbl {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--th-muted, #8d6374);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 6px 8px 2px 8px;
+    }
+    .kb-cmd-item {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--th-text, #202124);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .kb-cmd-item:hover {
+      background: var(--th-surface-soft, #fff6f9);
+    }
+    .kb-cmd-item.selected {
+      background: var(--th-surface-tint, #fce4ec);
+      border-color: var(--th-accent, #ec407a);
+      box-shadow: 0 3px 10px rgba(236, 64, 122, 0.14);
+    }
+    .kb-cmd-item-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--th-surface-soft, #fff6f9);
+      border: 1px solid var(--th-border-soft, #f4d6e3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .kb-cmd-item.selected .kb-cmd-item-ico {
+      background: var(--th-surface, #ffffff);
+      border-color: var(--th-accent-soft, #f48fb1);
+    }
+    .kb-cmd-item-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+    .kb-cmd-item-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--th-heading, #880e4f);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kb-cmd-item-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--th-muted, #8d6374);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kb-cmd-item-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .kb-cmd-cat-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--th-surface-alt, #fffbfd);
+      border: 1px solid var(--th-border-soft, #f4d6e3);
+      color: var(--th-muted, #8d6374);
+    }
+    .kb-cmd-kbd {
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(136, 14, 79, 0.12);
+      color: var(--th-heading, #880e4f);
+    }
+    .kb-cmd-item.selected .kb-cmd-kbd {
+      background: var(--th-accent, #ec407a);
+      color: #ffffff;
+    }
+    .kb-cmd-empty {
+      padding: 26px 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--th-muted, #8d6374);
+    }
+    .kb-cmd-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      border-top: 1px solid var(--th-border-soft, #f4d6e3);
+      background: var(--th-surface-soft, #fff6f9);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--th-muted, #8d6374);
+    }
+    .kb-cmd-foot kbd {
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      background: var(--th-surface, #ffffff);
+      border: 1px solid var(--th-border, #f2bdd3);
+      color: var(--th-heading, #880e4f);
+    }
+  `;
+
+  const CATEGORIES = [
+    { id: 'all',    label: '✨ Tất cả' },
+    { id: 'tab',    label: '📑 Tab chính' },
+    { id: 'study',  label: '📚 Bài học & Bộ từ' },
+    { id: 'farm',   label: '🌾 Nông Trại 2D' },
+    { id: 'action', label: '⚡ Thao tác nhanh' }
+  ];
+
+  const FARM_QUICK_ITEMS = [
+    { id: 'farm:bistro', icon: '🍽️', title: 'Nhà hàng Pastel Bistro',          sub: 'Phục vụ khách & nâng cấp quán (phím R)',    kw: 'nha hang bistro quan an menu farm', sel: '#bistroHudBtn' },
+    { id: 'farm:apt',    icon: '🏢', title: 'Khu Căn hộ & Cư dân',             sub: 'Phỏng vấn, hợp đồng, tiện ích (phím C)',    kw: 'can ho chung cu cu dan thue phong farm', sel: '#apartmentHudBtn' },
+    { id: 'farm:outfit', icon: '👗', title: 'Phòng Thay đồ Pastel Boutique',   sub: 'Trang phục 5 lớp & tủ đồ (phím T)',         kw: 'thay do tu do thoi trang boutique outfit farm', sel: '#boutiqueHudBtn' },
+    { id: 'farm:barn',   icon: '🏡', title: 'Kho nông sản & Vật phẩm',         sub: 'Xem đồ đã thu hoạch & bán hàng (phím K)',   kw: 'kho tui do nong san inventory barn farm', sel: 'button[onclick*="openBarnModal"]' },
+    { id: 'farm:orders', icon: '🚚', title: 'Bảng Đơn hàng dân làng',          sub: 'Giao hàng kiếm xu & XP (phím O)',           kw: 'don hang order giao hang farm', sel: 'button[onclick*="openOrdersModal"]' },
+    { id: 'farm:quest',  icon: '📋', title: 'Nhiệm vụ Nông Trại',              sub: 'Xem tiến độ & nhận thưởng (phím Q)',        kw: 'nhiem vu quest nv farm', sel: 'button[onclick*="openQuestModal"]' },
+    { id: 'farm:mail',   icon: '📬', title: 'Hòm Thư Quà Tặng',                sub: 'Nhận quà từ Pomodoro & To-Do (phím G)',     kw: 'hop thu hom thu qua mail gift farm', sel: '#mailboxHudBtn' },
+    { id: 'farm:egg',    icon: '🥚', title: 'Ấp Trứng Linh Thú',               sub: 'Mua & ấp trứng thú cưng (phím H)',          kw: 'ap trung linh thu pet hatchery farm', sel: '#hatcheryHudBtn' },
+    { id: 'farm:decor',  icon: '🎀', title: 'Cửa hàng Trang trí & Kỳ quan',    sub: 'Mua đồ trang trí buff nông trại (phím U)',  kw: 'trang tri cua hang decor ky quan shop farm', sel: 'button[onclick*="openDecorModal"]' },
+    { id: 'farm:zones',  icon: '🗺️', title: 'Khai hoang Bản đồ',               sub: 'Mở khóa vùng đất mới (phím X)',             kw: 'khai hoang ban do vung dat zones farm', sel: 'button[onclick*="openZonesListModal"]' },
+    { id: 'farm:book',   icon: '📖', title: 'Sổ tay Từ vựng & Nông sản Vàng',  sub: 'Tra bộ sưu tập Nông Trại (phím L)',         kw: 'so tay suu tap almanac farm', sel: 'button[onclick*="openAlmanacModal"]' },
+    { id: 'farm:review', icon: '📌', title: 'Danh sách Từ Cần Ôn (Farm)',      sub: 'Ôn lại từ vựng hay sai (phím P)',           kw: 'can on review tu vung farm', sel: 'button[onclick*="openReviewModal"]' },
+    { id: 'farm:streak', icon: '🎁', title: 'Điểm danh 7 ngày liên tiếp',      sub: 'Nhận quà điểm danh Nông Trại (phím B)',     kw: 'diem danh streak qua farm', sel: 'button[onclick*="openStreakModal"]' },
+    { id: 'farm:char',   icon: '🌸', title: 'Đổi Nhân vật Chibi',              sub: 'Chọn 6 nhân vật chibi pastel (phím F)',     kw: 'nhan vat chibi doi character farm', sel: '#charHudBtn' }
+  ];
+
+  function normVi(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function cleanText(el) {
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.kb-tab-num, .kb-num-badge, .kb-hud-key, .tab-due-badge, .vocab-sub-badge').forEach((n) => n.remove());
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function getRecentIds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Array.isArray(arr) ? arr.slice(0, 6) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function pushRecentId(id) {
+    if (!id) return;
+    try {
+      const next = [id, ...getRecentIds().filter((x) => x !== id)].slice(0, 6);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    } catch (_) {}
+  }
+
+  function activateTabForElement(targetEl) {
+    if (!targetEl) return;
+    const panel = targetEl.closest('.tab-panel');
+    if (!panel || panel.classList.contains('active')) return;
+    const panels = Array.from(document.querySelectorAll('.tab-panel'));
+    const tabBtns = Array.from(document.querySelectorAll('.tabs .tab-btn'));
+
+    const pid = (panel.id || '').replace(/^panel/i, '').toLowerCase();
+    let matchBtn = null;
+    if (pid) {
+      matchBtn = tabBtns.find((b) => {
+        const meta = `${b.id || ''} ${b.getAttribute('onclick') || ''} ${b.getAttribute('data-tab') || ''} ${b.getAttribute('aria-controls') || ''}`.toLowerCase();
+        return meta.includes(pid);
+      });
+    }
+    if (!matchBtn) {
+      const pIdx = panels.indexOf(panel);
+      if (pIdx >= 0 && tabBtns[pIdx]) matchBtn = tabBtns[pIdx];
+    }
+    if (matchBtn) {
+      matchBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      matchBtn.click();
+    }
+  }
+
+  function openFarmAndTrigger(selector) {
+    if (typeof switchTab === 'function') {
+      try { switchTab('farm2d'); } catch (_) {}
+    } else {
+      const farmPanel = document.getElementById('panelFarm2d');
+      if (farmPanel) activateTabForElement(farmPanel);
+    }
+
+    const tryClickInside = (attempt) => {
+      const frame = document.querySelector('#panelFarm2d iframe, iframe.farm2d-embed-frame');
+      if (!frame) return;
+      try {
+        const cw = frame.contentWindow;
+        const cd = frame.contentDocument;
+        if (!cd || !cd.body) {
+          if (attempt < 10) setTimeout(() => tryClickInside(attempt + 1), 180);
+          return;
+        }
+        const btn = cd.querySelector(selector);
+        frame.focus();
+        if (cw) cw.focus();
+        if (btn && !btn.disabled) {
+          btn.click();
+        } else if (attempt < 8) {
+          setTimeout(() => tryClickInside(attempt + 1), 180);
+        }
+      } catch (_) {}
+    };
+    setTimeout(() => tryClickInside(0), 100);
+  }
+
+  function collectAllCommands() {
+    const cmds = [];
+    const seen = new Set();
+    const addCmd = (c) => {
+      if (!c || !c.id || seen.has(c.id)) return;
+      seen.add(c.id);
+      c._search = normVi(`${c.title} ${c.sub || ''} ${c.kw || ''} ${c.catLabel || ''}`);
+      cmds.push(c);
+    };
+
+    // 1. Tab chính
+    const tabBtns = Array.from(document.querySelectorAll('.tabs .tab-btn'));
+    const tabKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
+    tabBtns.forEach((btn, i) => {
+      const raw = cleanText(btn);
+      if (!raw) return;
+      const icoEl = btn.querySelector('.tab-ico');
+      const ico = icoEl ? (icoEl.textContent || '').trim() : '📑';
+      const title = icoEl ? raw.replace(ico, '').trim() : raw;
+      addCmd({
+        id: `tab:${i}:${normVi(title)}`,
+        cat: 'tab',
+        catLabel: 'Tab chính',
+        icon: ico || '📑',
+        title: title || `Tab ${i + 1}`,
+        sub: i < tabKeys.length ? `Chuyển nhanh sang tab (phím Alt + ${tabKeys[i]})` : 'Chuyển sang tab này',
+        shortcut: i < tabKeys.length ? `Alt+${tabKeys[i]}` : '',
+        kw: `tab ${title} ${raw}`,
+        run: () => {
+          if (document.body.classList.contains('farm2d-fs-open') || document.body.classList.contains('farm2d-modal-fs-open')) {
+            if (typeof exitPastelFarm2dFullscreen === 'function') exitPastelFarm2dFullscreen();
+          }
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          btn.click();
+        }
+      });
+    });
+
+    // 2. Tab con
+    const subSelectors = [
+      { sel: '.vocab-subtabs .vocab-subtab-btn', group: 'Từ vựng', icon: '🃏' },
+      { sel: '.stats-subtabs .stats-subtab-btn', group: 'Thống kê', icon: '📊' },
+      { sel: '.dict-mode-tabs .dict-mode-btn',   group: 'Nghe chép', icon: '🎧' },
+      { sel: '.wr-task-switch .wr-task-sw-btn',  group: 'IELTS Writing', icon: '✍️' }
+    ];
+    subSelectors.forEach(({ sel, group, icon }) => {
+      document.querySelectorAll(sel).forEach((btn, idx) => {
+        const name = cleanText(btn);
+        if (!name) return;
+        addCmd({
+          id: `sub:${normVi(group)}:${idx}:${normVi(name)}`,
+          cat: 'study',
+          catLabel: group,
+          icon,
+          title: `${group}: ${name}`,
+          sub: `Mở trực tiếp chế độ ${name}`,
+          kw: `${group} ${name} mode che do`,
+          run: () => {
+            activateTabForElement(btn);
+            setTimeout(() => btn.click(), 40);
+          }
+        });
+      });
+    });
+
+    // 3. Bộ từ vựng
+    const deckSel = document.querySelector('.vocab-deck-bar select');
+    if (deckSel) {
+      Array.from(deckSel.options).forEach((opt, i) => {
+        const name = (opt.textContent || '').trim();
+        if (!name) return;
+        addCmd({
+          id: `deck:${opt.value || i}`,
+          cat: 'study',
+          catLabel: 'Bộ từ vựng',
+          icon: '🗂️',
+          title: name,
+          sub: 'Chuyển sang bộ từ vựng này',
+          kw: `bo tu vung vocab deck flashcard ${name}`,
+          run: () => {
+            activateTabForElement(deckSel);
+            setTimeout(() => {
+              deckSel.value = opt.value;
+              deckSel.dispatchEvent(new Event('change', { bubbles: true }));
+            }, 50);
+          }
+        });
+      });
+    }
+
+    // 4. Các bài học / bộ đề trong DOM
+    const itemCollections = [
+      { sel: '.srec-folder-card', titleSel: '.srec-folder-name', catLabel: 'Thư mục đề', icon: '📁', kw: 'study record thu muc bo de' },
+      { sel: '.srec-set-pill',    titleSel: '.srec-set-pill-name', catLabel: 'Bộ đề',    icon: '📘', kw: 'study record bo de luyen thi' },
+      { sel: '.dict-ex-chip',     titleSel: '.dict-ex-chip-name', catLabel: 'Nghe chép', icon: '🎧', kw: 'nghe chep dictation audio' },
+      { sel: '.rd-article-item',  titleSel: '.rd-article-title',  catLabel: 'Reading',   icon: '📖', kw: 'reading dich bai doc' },
+      { sel: '.wr-list-item',     titleSel: '.wr-list-title',     catLabel: 'Writing',   icon: '✍️', kw: 'writing ielts task bai viet' },
+      { sel: '.sh-lesson-item',   titleSel: '.sh-lesson-q',       catLabel: 'Shadowing', icon: '🎙️', kw: 'shadowing speaking noi' }
+    ];
+    itemCollections.forEach(({ sel, titleSel, catLabel, icon, kw }) => {
+      document.querySelectorAll(sel).forEach((el, idx) => {
+        const tEl = titleSel ? el.querySelector(titleSel) : el;
+        const name = cleanText(tEl || el);
+        if (!name || name.length < 2) return;
+        addCmd({
+          id: `item:${normVi(catLabel)}:${idx}:${normVi(name).slice(0, 32)}`,
+          cat: 'study',
+          catLabel,
+          icon,
+          title: name,
+          sub: `Mở trong mục ${catLabel}`,
+          kw: `${kw} ${name}`,
+          run: () => {
+            activateTabForElement(el);
+            setTimeout(() => {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+              el.click();
+            }, 60);
+          }
+        });
+      });
+    });
+
+    // 5. Công trình Nông Trại 2D
+    FARM_QUICK_ITEMS.forEach((f) => {
+      addCmd({
+        id: f.id,
+        cat: 'farm',
+        catLabel: 'Nông Trại 2D',
+        icon: f.icon,
+        title: f.title,
+        sub: f.sub,
+        kw: f.kw,
+        run: () => openFarmAndTrigger(f.sel)
+      });
+    });
+
+    // 6. Thao tác nhanh
+    const quickActions = [
+      {
+        id: 'act:theme',
+        icon: '🎨',
+        title: 'Mở Studio Chủ đề màu Pastel',
+        sub: 'Đổi màu sáng / tối / Galaxy (Alt + T)',
+        shortcut: 'Alt+T',
+        kw: 'mau chu de theme pastel dark galaxy sang toi',
+        elSel: '.btn-theme-top'
+      },
+      {
+        id: 'act:settings',
+        icon: '⚙️',
+        title: 'Mở Cài đặt & Kết nối',
+        sub: 'Cấu hình đồng bộ & hệ thống (Alt + S)',
+        shortcut: 'Alt+S',
+        kw: 'cai dat settings ket noi dong bo sheet',
+        elSel: '.btn-settings-top'
+      },
+      {
+        id: 'act:parking',
+        icon: '📝',
+        title: 'Bật / Tắt Ghi chú gác lại lúc học',
+        sub: 'Mở bong bóng ghi chú nhanh (Ctrl + G)',
+        shortcut: 'Ctrl+G',
+        kw: 'ghi chu gac lai parking lot note bong bong',
+        customRun: () => { if (typeof toggleParkingBubble === 'function') toggleParkingBubble(); }
+      },
+      {
+        id: 'act:pomo-corner',
+        icon: '⏱️',
+        title: 'Bật / Tắt Đồng hồ Pomodoro góc màn hình',
+        sub: 'Hiện hoặc ẩn đồng hồ nhỏ (Ctrl + P)',
+        shortcut: 'Ctrl+P',
+        kw: 'pomodoro dong ho goc nho bat tat',
+        customRun: () => { if (typeof togglePomoCornerVisibility === 'function') togglePomoCornerVisibility(); }
+      },
+      {
+        id: 'act:pomo-start',
+        icon: '▶️',
+        title: 'Pomodoro: Bắt đầu / Tiếp tục học',
+        sub: 'Bấm nhanh nút bắt đầu phiên tập trung',
+        kw: 'pomodoro bat dau hoc start focus timer',
+        elSel: '.pomo-cbtn.cbtn-start, .btn-start'
+      },
+      {
+        id: 'act:pomo-pause',
+        icon: '⏸️',
+        title: 'Pomodoro: Tạm dừng',
+        sub: 'Tạm dừng đồng hồ tập trung hiện tại',
+        kw: 'pomodoro tam dung pause',
+        elSel: '.pomo-cbtn.cbtn-pause, .btn-pause'
+      },
+      {
+        id: 'act:pomo-break',
+        icon: '☕',
+        title: 'Pomodoro: Chuyển sang giờ Nghỉ',
+        sub: 'Bắt đầu đếm ngược nghỉ giải lao',
+        kw: 'pomodoro nghi giai lao break',
+        elSel: '.pomo-cbtn.cbtn-break, .btn-break'
+      },
+      {
+        id: 'act:pomo-save',
+        icon: '💾',
+        title: 'Pomodoro: Dừng & Lưu phiên học',
+        sub: 'Kết thúc và lưu thời gian học hiện tại',
+        kw: 'pomodoro dung luu save ket thuc',
+        elSel: '.pomo-cbtn.cbtn-save, .btn-save'
+      },
+      {
+        id: 'act:help',
+        icon: '⌨️',
+        title: 'Xem bảng toàn bộ phím tắt web',
+        sub: 'Hiển thị danh sách phím tắt (Alt + H)',
+        shortcut: 'Alt+H',
+        kw: 'phim tat tro giup help shortcut huong dan',
+        customRun: () => {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', code: 'KeyH', altKey: true, bubbles: true }));
+        }
+      },
+      {
+        id: 'act:toggle-kb',
+        icon: '🔢',
+        title: 'Bật / Tắt nhãn số phím tắt',
+        sub: 'Ẩn hoặc hiện toàn bộ huy hiệu phím (Alt + K)',
+        shortcut: 'Alt+K',
+        kw: 'bat tat an hien nhan so phim tat toggle',
+        customRun: () => {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', altKey: true, bubbles: true }));
+        }
+      }
+    ];
+
+    quickActions.forEach((a) => {
+      if (a.customRun) {
+        addCmd({
+          id: a.id,
+          cat: 'action',
+          catLabel: 'Thao tác',
+          icon: a.icon,
+          title: a.title,
+          sub: a.sub,
+          shortcut: a.shortcut || '',
+          kw: a.kw,
+          run: a.customRun
+        });
+        return;
+      }
+      const btn = document.querySelector(a.elSel);
+      if (btn && !btn.disabled) {
+        addCmd({
+          id: a.id,
+          cat: 'action',
+          catLabel: 'Thao tác',
+          icon: a.icon,
+          title: a.title,
+          sub: a.sub,
+          shortcut: a.shortcut || '',
+          kw: a.kw,
+          run: () => btn.click()
+        });
+      }
+    });
+
+    return cmds;
+  }
+
+  function scoreCommand(cmd, tokens, queryNorm) {
+    if (!tokens.length) return 1;
+    const titleNorm = normVi(cmd.title);
+    for (const tk of tokens) {
+      if (!cmd._search.includes(tk)) return 0;
+    }
+    let score = 10;
+    if (titleNorm === queryNorm) score += 100;
+    else if (titleNorm.startsWith(queryNorm)) score += 60;
+    else if (titleNorm.includes(queryNorm)) score += 35;
+    if (cmd.cat === 'tab') score += 8;
+    return score;
+  }
+
+  function initCommandPalette() {
+    if (window.__kbCmdPaletteInstalled) return;
+    window.__kbCmdPaletteInstalled = true;
+
+    if (!document.getElementById(STYLE_ID)) {
+      const st = document.createElement('style');
+      st.id = STYLE_ID;
+      st.textContent = CMD_CSS;
+      (document.head || document.documentElement).appendChild(st);
+    }
+
+    let backdrop = document.getElementById('kbCmdBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'kbCmdBackdrop';
+      backdrop.className = 'kb-ignore';
+      backdrop.innerHTML = `
+        <div id="kbCmdDialog" class="kb-ignore" role="dialog" aria-modal="true" aria-label="Bảng nhảy nhanh">
+          <div class="kb-cmd-search-wrap">
+            <span class="kb-cmd-search-ico">🚀</span>
+            <input id="kbCmdInput" type="text" autocomplete="off" spellcheck="false"
+              placeholder="Gõ để mở tab, bộ từ, bài học, Nông Trại... (không cần dấu)" />
+            <span class="kb-cmd-esc-pill">ESC</span>
+          </div>
+          <div class="kb-cmd-cats" id="kbCmdCats"></div>
+          <div class="kb-cmd-list" id="kbCmdList"></div>
+          <div class="kb-cmd-foot">
+            <span><kbd>↑</kbd><kbd>↓</kbd> Chọn • <kbd>Enter</kbd> Mở • <kbd>Tab</kbd> Đổi nhóm</span>
+            <span><kbd>Ctrl+1–9</kbd> Mở nhanh • <kbd>Ctrl+K</kbd> Đóng</span>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+    }
+
+    const inputEl = backdrop.querySelector('#kbCmdInput');
+    const catsEl = backdrop.querySelector('#kbCmdCats');
+    const listEl = backdrop.querySelector('#kbCmdList');
+
+    let allCommands = [];
+    let visibleCommands = [];
+    let activeCat = 'all';
+    let selectedIdx = 0;
+    let prevFocusEl = null;
+    let openedFromFarm = false;
+
+    function isOpen() {
+      return backdrop.classList.contains('open');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCats() {
+      catsEl.innerHTML = CATEGORIES.map(
+        (c) =>
+          `<button type="button" class="kb-cmd-cat-btn ${c.id === activeCat ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+      ).join('');
+      catsEl.querySelectorAll('.kb-cmd-cat-btn').forEach((b) => {
+        b.onclick = () => {
+          activeCat = b.dataset.cat;
+          selectedIdx = 0;
+          renderCats();
+          renderList();
+          inputEl.focus();
+        };
+      });
+    }
+
+    function syncSelectionVisual(scrollIntoView) {
+      const items = listEl.querySelectorAll('.kb-cmd-item');
+      items.forEach((el, idx) => {
+        const isSel = idx === selectedIdx;
+        el.classList.toggle('selected', isSel);
+        if (isSel && scrollIntoView) {
+          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    }
+
+    function renderList() {
+      const q = normVi(inputEl.value);
+      const tokens = q ? q.split(' ').filter(Boolean) : [];
+      const recentIds = getRecentIds();
+
+      let pool = activeCat === 'all' ? allCommands : allCommands.filter((c) => c.cat === activeCat);
+
+      if (tokens.length) {
+        pool = pool
+          .map((c) => ({ c, s: scoreCommand(c, tokens, q) }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s)
+          .map((x) => x.c);
+      } else {
+        const recentMap = new Map(recentIds.map((id, idx) => [id, idx]));
+        pool = [...pool].sort((a, b) => {
+          const ra = recentMap.has(a.id) ? recentMap.get(a.id) : 999;
+          const rb = recentMap.has(b.id) ? recentMap.get(b.id) : 999;
+          return ra - rb;
+        });
+      }
+
+      visibleCommands = pool.slice(0, 40);
+      if (selectedIdx >= visibleCommands.length) selectedIdx = Math.max(0, visibleCommands.length - 1);
+
+      if (!visibleCommands.length) {
+        listEl.innerHTML = '<div class="kb-cmd-empty">Không tìm thấy mục nào khớp với từ khóa này.</div>';
+        return;
+      }
+
+      const recentSet = new Set(recentIds);
+      let showedRecentHeader = false;
+      let showedMainHeader = false;
+
+      const htmlParts = [];
+      visibleCommands.forEach((cmd, idx) => {
+        if (!tokens.length) {
+          if (recentSet.has(cmd.id) && !showedRecentHeader) {
+            showedRecentHeader = true;
+            htmlParts.push('<div class="kb-cmd-group-lbl">🕒 Mở gần đây</div>');
+          } else if (!recentSet.has(cmd.id) && showedRecentHeader && !showedMainHeader) {
+            showedMainHeader = true;
+            htmlParts.push('<div class="kb-cmd-group-lbl">📌 Danh sách</div>');
+          }
+        }
+        const quickNum = idx < 9 ? `<span class="kb-cmd-kbd">${idx + 1}</span>` : '';
+        const scTag = cmd.shortcut ? `<span class="kb-cmd-cat-tag">${cmd.shortcut}</span>` : `<span class="kb-cmd-cat-tag">${cmd.catLabel}</span>`;
+        htmlParts.push(`
+          <button type="button" class="kb-cmd-item ${idx === selectedIdx ? 'selected' : ''}" data-idx="${idx}">
+            <span class="kb-cmd-item-ico">${cmd.icon || '✨'}</span>
+            <span class="kb-cmd-item-body">
+              <span class="kb-cmd-item-title">${escapeHtml(cmd.title)}</span>
+              <span class="kb-cmd-item-sub">${escapeHtml(cmd.sub || '')}</span>
+            </span>
+            <span class="kb-cmd-item-right">${scTag}${quickNum}</span>
+          </button>
+        `);
+      });
+
+      listEl.innerHTML = htmlParts.join('');
+      listEl.querySelectorAll('.kb-cmd-item').forEach((btn) => {
+        btn.onmouseenter = () => {
+          const i = parseInt(btn.dataset.idx, 10);
+          if (!isNaN(i) && i !== selectedIdx) {
+            selectedIdx = i;
+            syncSelectionVisual(false);
+          }
+        };
+        btn.onclick = () => executeIndex(parseInt(btn.dataset.idx, 10));
+      });
+      syncSelectionVisual(true);
+    }
+
+    function openPalette(fromFarm) {
+      openedFromFarm = Boolean(fromFarm);
+      prevFocusEl = document.activeElement;
+      allCommands = collectAllCommands();
+      activeCat = 'all';
+      selectedIdx = 0;
+      inputEl.value = '';
+      renderCats();
+      renderList();
+      backdrop.classList.add('open');
+      setTimeout(() => {
+        window.focus();
+        inputEl.focus();
+      }, 20);
+    }
+
+    function closePalette(restoreFocus) {
+      if (!isOpen()) return;
+      backdrop.classList.remove('open');
+      if (restoreFocus) {
+        if (openedFromFarm) {
+          const frame = document.querySelector('#panelFarm2d iframe, iframe.farm2d-embed-frame');
+          if (frame) {
+            try {
+              frame.focus();
+              if (frame.contentWindow) frame.contentWindow.focus();
+            } catch (_) {}
+          }
+        } else if (prevFocusEl && prevFocusEl.isConnected && typeof prevFocusEl.focus === 'function') {
+          try { prevFocusEl.focus(); } catch (_) {}
+        }
+      }
+    }
+
+    function executeIndex(idx) {
+      const cmd = visibleCommands[idx];
+      if (!cmd) return;
+      pushRecentId(cmd.id);
+      closePalette(false);
+      setTimeout(() => {
+        try { cmd.run(); } catch (_) {}
+      }, 25);
+    }
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closePalette(true);
+    });
+
+    inputEl.addEventListener('input', () => {
+      selectedIdx = 0;
+      renderList();
+    });
+
+    function isPaletteToggleShortcut(e) {
+      const isCtrlK = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK';
+      const isAltSlash = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'Slash';
+      return isCtrlK || isAltSlash;
+    }
+
+    function handleKeydown(e, fromFarm) {
+      if (isPaletteToggleShortcut(e)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (isOpen()) closePalette(true);
+        else openPalette(fromFarm);
+        return;
+      }
+
+      if (!isOpen()) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closePalette(true);
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (visibleCommands.length) {
+          selectedIdx = (selectedIdx + 1) % visibleCommands.length;
+          syncSelectionVisual(true);
+        }
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (visibleCommands.length) {
+          selectedIdx = (selectedIdx - 1 + visibleCommands.length) % visibleCommands.length;
+          syncSelectionVisual(true);
+        }
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        executeIndex(selectedIdx);
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const curIdx = CATEGORIES.findIndex((c) => c.id === activeCat);
+        const delta = e.shiftKey ? -1 : 1;
+        activeCat = CATEGORIES[(curIdx + delta + CATEGORIES.length) % CATEGORIES.length].id;
+        selectedIdx = 0;
+        renderCats();
+        renderList();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && /^Digit[1-9]$/.test(e.code)) {
+        const num = parseInt(e.code.replace('Digit', ''), 10) - 1;
+        if (visibleCommands[num]) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          executeIndex(num);
+        }
+      }
+    }
+
+    window.addEventListener('keydown', (e) => handleKeydown(e, false), true);
+
+    function bridgeFarmIframe() {
+      const frames = document.querySelectorAll('iframe.farm2d-embed-frame, #panelFarm2d iframe');
+      frames.forEach((frame) => {
+        if (frame.__kbCmdBridged) return;
+        frame.__kbCmdBridged = true;
+        const bind = () => {
+          try {
+            const cw = frame.contentWindow;
+            if (!cw || cw.__kbCmdBridgeAttached) return;
+            cw.__kbCmdBridgeAttached = true;
+            cw.addEventListener(
+              'keydown',
+              function (e) {
+                if (isPaletteToggleShortcut(e)) {
+                  handleKeydown(e, true);
+                }
+              },
+              true
+            );
+          } catch (_) {}
+        };
+        frame.addEventListener('load', bind);
+        bind();
+      });
+    }
+
+    bridgeFarmIframe();
+    const obs = new MutationObserver(bridgeFarmIframe);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCommandPalette);
+  } else {
+    initCommandPalette();
+  }
+})();
+</script>
+
 </body>
 </html>
